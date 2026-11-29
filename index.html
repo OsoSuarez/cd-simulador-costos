@@ -298,6 +298,28 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
           <h2 style="margin-top:14px">Aumentos Open Book</h2>
           <p class="note" id="obNote" hidden>Los índices de aumento (FADEEAC, CEDOL, dólar BNA) y el gatillo del 5 % son de Argentina. Para este país usá los extras % del panel o cargalos cuando tengas su cláusula de ajuste.</p>
           <p class="sub">Misma lógica que Costeo CD-47: ID ajusta cuando el índice acumulado contra la última base aplicada llega al 5%, y el aumento rige el mes siguiente. Cada línea de costo sigue su índice: personal y horas extra con FADEEAC; maquinaria e inversiones con el dólar; comedor, seguridad y limpieza con CEDOL; distribución con CEDOL transporte. Almacenamiento, aduana, tecnología e insumos no tienen índice.</p>
+          <div class="two" style="margin-top:10px">
+            <div>
+              <h3>Base vigente y gatillo</h3>
+              <p class="note">Último ajuste que ID ya aplicó. Desde esa base se mide el gatillo. Cambiala cuando ID confirme un aumento, o registralo abajo.</p>
+              <div class="row2" style="margin-top:8px">
+                <div class="field"><label for="ob_baseWhs">Warehouse (MO, CEDOL, dólar)</label><select id="ob_baseWhs"></select></div>
+                <div class="field"><label for="ob_baseTte">Transporte (CEDOL distribución)</label><select id="ob_baseTte"></select></div>
+                <div class="field"><label for="ob_umbral">Gatillo (%)</label><input type="number" id="ob_umbral" step="0.5" min="0.5"></div>
+                <div class="field" style="justify-content:flex-end"><button type="button" id="ob_resetBase">Volver a la base original</button></div>
+              </div>
+            </div>
+            <div>
+              <h3>Ajustes aplicados por ID</h3>
+              <div class="scroll" style="margin-top:8px"><table id="obAjTable"></table></div>
+              <div class="row2" style="margin-top:8px">
+                <div class="field"><label for="ob_regFam">Familia</label><select id="ob_regFam"><option value="whs">Warehouse</option><option value="tte">Transporte</option></select></div>
+                <div class="field"><label for="ob_regMes">Índice que usó ID</label><select id="ob_regMes"></select></div>
+                <div class="field" style="grid-column:1/-1"><label for="ob_regNota">Nota (factor, mail, factura)</label><input type="text" id="ob_regNota" class="w" placeholder="Ej.: factura nov-26, MO ×1,074"></div>
+              </div>
+              <div class="btns"><button type="button" class="primary" id="ob_reg">Registrar ajuste y mover la base</button></div>
+            </div>
+          </div>
           <h3>Dónde está cada índice contra su gatillo</h3>
           <div class="scroll" style="margin:8px 0 16px"><table id="obRacks"></table></div>
           <h3>Trayectoria mensual del costo con las condiciones del escenario</h3>
@@ -320,7 +342,17 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
               <div class="scroll"><table id="obIdx"></table></div>
             </div>
           </div>
-          <p class="note">Índices cargados hasta octubre 2026 (copia de Costeo CD-47 al 12/11/2026). Base vigente: warehouse junio 2026, transporte julio 2026.</p>
+          <p class="note" id="obIdxNote">Índices cargados hasta octubre 2026 (copia de Costeo CD-47 al 12/11/2026).</p>
+        </div>
+
+        <div class="tabpane" data-tab="factura" hidden>
+          <h2 style="margin-top:14px">Control de factura ID</h2>
+          <p class="sub">Cargá lo que facturó ID por rubro y compará contra lo que da el simulador para ese mes, con la polinómica y el escenario del panel. Si ID aplica mal un factor o toma otra base, la diferencia salta acá.</p>
+          <p class="note"><b>Privado:</b> los montos de factura se guardan solo en este navegador. No se suben a GitHub y no los ve nadie más que abra el link.</p>
+          <div class="row2" style="margin-top:10px;max-width:420px"><div class="field"><label for="fac_mes">Mes facturado</label><select id="fac_mes"></select></div></div>
+          <div class="scroll" style="margin:10px 0 8px"><table id="facTable"></table></div>
+          <div class="field" style="max-width:720px"><label for="fac_nota">Notas de la factura</label><input type="text" id="fac_nota" class="w" placeholder="Nº de factura, diferencias consultadas con ID…"></div>
+          <div class="btns"><button type="button" id="fac_copy">Copiar tabla</button><button type="button" id="fac_clear">Borrar este mes</button></div>
         </div>
 
         <div class="tabpane" data-tab="personal" hidden>
@@ -503,7 +535,7 @@ function volFor(p,month){
   var mult=S.volMult||1,orders=(base+add-can)*mult,aov=S.aov[j]*(1+(S.aovD||0)/100),units=orders*aov,ul=S.ul[j]||1;
   return {j:j,m:SIM_M[j],base:base*mult,add:add*mult,can:can*mult,orders:orders,aov:aov,units:units,ul:ul,lines:units/ul,tiendas:SIMD.tp[j]+opened,days:SIMD.cal[j]};
 }
-var P0={days:25,dc:30,dPos:0,dImp:0,wage:0,whInc:0,trInc:0,hheePct:79904765/PERSONAL_SHEET,fx:1616,budget:631993,netRev:9722977,round:true,capMode:true,prorate:false,useIdx:true,month:'2026-11',ev:{pLin:55.6,pUni:29.8,pCost:42.2},sim:SIM_DEF(),infl:{mo:2.4,cedol:1.9,usd:1,tte:2.5},idxOv:{}};
+var P0={days:25,dc:30,dPos:0,dImp:0,wage:0,whInc:0,trInc:0,hheePct:79904765/PERSONAL_SHEET,fx:1616,budget:631993,netRev:9722977,round:true,capMode:true,prorate:false,useIdx:true,month:'2026-11',ev:{pLin:55.6,pUni:29.8,pCost:42.2},sim:SIM_DEF(),infl:{mo:2.4,cedol:1.9,usd:1,tte:2.5},idxOv:{},obAj:[{fam:'whs',mesIndice:'2026-06',mesAplica:'2026-07',nota:'MO ×1,044 · USD ×1,060 · CEDOL ×1,059. Desde ago-26 rige el nuevo acuerdo tarifario base julio.'},{fam:'tte',mesIndice:'2026-07',mesAplica:'2026-08',nota:'Transporte +6,11% desde los operativos de agosto (mail de ID, sep-26).'}]};
 var P=clone(P0), L=clone(DEF), TR=TRIPS.map(function(){return [0,0]});
 var HC0=0; DEF.forEach(function(l){if(l.t==='rol')HC0+=l.heads}); HC0+=1;
 var K=1;
@@ -523,12 +555,14 @@ var OB_IDX={
  '2026-08':{cedol:461871.98,mo:441207.33,tte:17230.61,usd:1530},
  '2026-09':{cedol:472140.32,mo:452193.39,tte:17664.89,usd:1560},
  '2026-10':{cedol:481487.75,mo:461960.77,tte:18107.09,usd:1560}};
+var IDX_META={actualizado:'12/11/2026',fuente:'copia de Costeo CD-47'};
 var OB_CFG={baseWhs:{mes:'2026-06',mo:421085.95,cedol:446801.36,usd:1500},baseTte:{mes:'2026-07',val:16978.98},umbral:5};
 var OB_TL=['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06'];
 var OB_REF='2026-11', OB_SIM=OB_TL.slice(4);
 function mk(k,n){var a=k.split('-').map(Number),y=a[0],m=a[1]+n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+(m<10?'0':'')+m}
 function lbl(k){var a=k.split('-');return MES_ES[+a[1]-1]+'-'+a[0].slice(2)}
 function hasv(v){return v!==null&&v!==undefined&&v!==''&&!isNaN(+v)}
+function obCfg(p){var c=p&&p.obCfg;return (c&&c.baseWhs&&c.baseTte&&c.umbral>0)?c:OB_CFG}
 function obIndices(p){var o={},k;for(k in OB_IDX)o[k]=OB_IDX[k];for(k in (p.idxOv||{}))o[k]=Object.assign({},o[k]||{},p.idxOv[k]);return o}
 function idxFull(ind,infl,until){
   var keys=Object.keys(ind).sort(),out={},last={};
@@ -542,7 +576,7 @@ function idxFull(ind,infl,until){
   return out;
 }
 function obFactors(p){
-  var ind=obIndices(p),I=idxFull(ind,p.infl,OB_TL[OB_TL.length-1]),u=OB_CFG.umbral/100,res={whs:{},tte:{},events:[],I:I,ind:ind},bw=OB_CFG.baseWhs;
+  var ind=obIndices(p),I=idxFull(ind,p.infl,OB_TL[OB_TL.length-1]),C=obCfg(p),u=C.umbral/100,res={whs:{},tte:{},events:[],I:I,ind:ind},bw=C.baseWhs;
   var b0={mes:bw.mes,mo:bw.mo,cedol:bw.cedol,usd:bw.usd},cur={mes:b0.mes,mo:b0.mo,cedol:b0.cedol,usd:b0.usd};
   OB_TL.forEach(function(m){
     var pm=mk(m,-1),v=I[pm];
@@ -552,7 +586,7 @@ function obFactors(p){
         res.events.push({fam:'whs',mesAplica:m,mesIndice:pm,vmo:vmo,vce:vce,vusd:usd/cur.usd-1,proj:!!(v.proj.mo||v.proj.cedol)});
         cur={mes:pm,mo:v.mo,cedol:v.cedol,usd:usd}}}
     res.whs[m]={mo:cur.mo/b0.mo,cedol:cur.cedol/b0.cedol,usd:cur.usd/b0.usd}});
-  var t0=OB_CFG.baseTte.val,ct={mes:OB_CFG.baseTte.mes,val:t0};
+  var t0=C.baseTte.val,ct={mes:C.baseTte.mes,val:t0};
   OB_TL.forEach(function(m){
     var pm=mk(m,-1),v=I[pm];
     if(v&&pm>ct.mes&&v.tte){var vt=v.tte/ct.val-1;
@@ -695,7 +729,7 @@ function renderCountries(){
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['pais','País'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['pais','País'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
 function buildTabs(){
   var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
@@ -827,7 +861,7 @@ function render(){
     var pp=clone(P);pp.sim.volMult=(P.sim.volMult||1)*(1+dv/100);var r=compute(pp,L,TR,K),pu=r.vol.units;
     h+='<tr'+(dv===0?' class="tot"':'')+'><td>'+(dv>0?'+':'')+dv+'%</td><td>'+f0(pu)+'</td><td>'+M(r.total)+'</td><td>'+sg(delta(r.total,ref.total))+'</td><td>'+nf2.format(r.total/pu)+'</td><td class="'+dcls(delta(r.total/pu,ref.total/ref.vol.units))+'">'+sg(delta(r.total/pu,ref.total/ref.vol.units))+'</td><td>'+M(r.byProc.pik)+'</td><td>'+M(r.byProc.dis)+'</td></tr>';});
   h+='</tbody>';$('tSens').innerHTML=h;
-  renderOB();
+  renderOB();renderFactura();
   renderEvo();
   var vv=R.vol;
   $('volTxt').innerHTML=lbl(P.month)+': '+f0(vv.orders)+' órdenes · '+nf2.format(vv.units/1e6)+' M unidades · '+f0(vv.lines/1000)+' k líneas';
@@ -973,18 +1007,58 @@ function renderCap(R){
   });
   $('capTable').innerHTML=h+'</tbody>';
 }
+function idxMonths(ind,fs){return Object.keys(ind).filter(function(k){return fs.every(function(f){return hasv(ind[k][f])})}).sort()}
+function renderObBase(Fx){
+  var C=obCfg(P),ind=Fx.ind;
+  $('ob_baseWhs').innerHTML=idxMonths(ind,['mo','cedol']).map(function(k){return '<option value="'+k+'"'+(k===C.baseWhs.mes?' selected':'')+'>'+lbl(k)+'</option>'}).join('');
+  $('ob_baseTte').innerHTML=idxMonths(ind,['tte']).map(function(k){return '<option value="'+k+'"'+(k===C.baseTte.mes?' selected':'')+'>'+lbl(k)+'</option>'}).join('');
+  if(document.activeElement!==$('ob_umbral'))$('ob_umbral').value=C.umbral;
+  var fam=$('ob_regFam').value||'whs',ms=idxMonths(ind,fam==='tte'?['tte']:['mo','cedol']),cur=$('ob_regMes').value;
+  $('ob_regMes').innerHTML=ms.map(function(k){return '<option value="'+k+'"'+(k===(cur||ms[ms.length-1])?' selected':'')+'>'+lbl(k)+'</option>'}).join('');
+  var aj=(P.obAj||[]).map(function(a,i){return {a:a,i:i}}).sort(function(x,y){return (y.a.mesAplica||'').localeCompare(x.a.mesAplica||'')});
+  var h='<thead><tr><th>Rige desde</th><th>Familia</th><th>Índice</th><th style="text-align:left">Nota</th><th></th></tr></thead><tbody>';
+  aj.forEach(function(x){h+='<tr><td>'+lbl(x.a.mesAplica)+'</td><td style="text-align:left">'+(x.a.fam==='tte'?'Transporte':'Warehouse')+'</td><td>'+lbl(x.a.mesIndice)+'</td><td style="text-align:left;white-space:normal">'+esc(x.a.nota||'')+'</td><td><button type="button" data-ajdel="'+x.i+'">Quitar</button></td></tr>'});
+  if(!aj.length)h+='<tr><td colspan="5" style="text-align:left">Sin ajustes registrados.</td></tr>';
+  $('obAjTable').innerHTML=h+'</tbody>';
+  var last=Object.keys(ind).filter(function(k){return hasv(ind[k].mo)}).sort().pop();
+  $('obIdxNote').textContent='Índices publicados hasta '+(last?lbl(last):'—')+(IDX_META.actualizado?' · actualizado '+IDX_META.actualizado:'')+(IDX_META.fuente?' · '+IDX_META.fuente:'')+'.';
+}
+function setBase(fam,k){
+  var ind=obIndices(P),C=clone(obCfg(P)),r=ind[k];if(!r)return;
+  if(fam==='tte'){if(!hasv(r.tte))return;C.baseTte={mes:k,val:+r.tte}}
+  else{if(!hasv(r.mo)||!hasv(r.cedol))return;var usd=hasv(r.usd)?+r.usd:C.baseWhs.usd;C.baseWhs={mes:k,mo:+r.mo,cedol:+r.cedol,usd:usd}}
+  P.obCfg=C;
+}
+/* ---------- Factura ID (solo en este navegador) ---------- */
+var FAC_K='cdsim.factura.v1';
+function facAll(){try{return JSON.parse(lsGet(FAC_K)||'{}')||{}}catch(e){return {}}}
+function facGet(m){var a=facAll();return (a[CUR_ID]&&a[CUR_ID][m])||{}}
+function facSet(m,o){var a=facAll();a[CUR_ID]=a[CUR_ID]||{};if(o)a[CUR_ID][m]=o;else delete a[CUR_ID][m];lsSet(FAC_K,JSON.stringify(a))}
+var FAC_M=null;
+function facRows(m){var pp=clone(P);pp.month=m;var r=compute(pp,L,TR,K),f=facGet(m);return GROUPS.map(function(g){var c=r.byGrp[g]||0,v=hasv(f[g])?+f[g]:null;return {g:g,c:c,v:v}})}
+function renderFactura(){
+  if(!FAC_M||OB_SIM.indexOf(FAC_M)<0)FAC_M=P.month;
+  $('fac_mes').innerHTML=OB_SIM.map(function(m){return '<option value="'+m+'"'+(m===FAC_M?' selected':'')+'>'+lbl(m)+'</option>'}).join('');
+  var rows=facRows(FAC_M),tc=0,tf=0,any=false,h='<thead><tr><th>Rubro</th><th>Simulado ('+CURC+')</th><th>Factura ID ('+CURC+')</th><th>Δ factura − simulado</th><th>Δ %</th></tr></thead><tbody>';
+  rows.forEach(function(x){if(!x.c&&x.v==null)return;tc+=x.c;if(x.v!=null){tf+=x.v;any=true}var d=x.v==null?null:x.v-x.c;
+    h+='<tr><td class="name">'+x.g+'</td><td>'+f0(x.c)+'</td><td><input type="number" data-fac="'+esc(x.g)+'" step="1" value="'+(x.v==null?'':x.v)+'" aria-label="Factura '+esc(x.g)+'"></td><td class="'+(d==null?'':dcls(d))+'">'+(d==null?'—':(d>0?'+':'')+f0(d))+'</td><td class="'+(d==null?'':dcls(d))+'">'+(d==null||!x.c?'—':sg(d/x.c,1))+'</td></tr>'});
+  h+='<tr class="tot"><td>Total</td><td>'+f0(tc)+'</td><td>'+(any?f0(tf):'—')+'</td><td class="'+(any?dcls(tf-tc):'')+'">'+(any?(tf-tc>0?'+':'')+f0(tf-tc):'—')+'</td><td>'+(any&&tc?sg((tf-tc)/tc,1):'—')+'</td></tr></tbody>';
+  $('facTable').innerHTML=h;
+  if(document.activeElement!==$('fac_nota'))$('fac_nota').value=facGet(FAC_M).nota||'';
+}
 function stateOf(acc,u){return acc>=u?'<span class="pill" style="background:var(--bad);color:#fff">Dispara</span>':(acc>=u*0.6?'<span class="pill" style="color:var(--warn)">Atención</span>':'<span class="pill">Tranquilo</span>')}
 function renderOB(){
   if(!CTRY().cal){$('obNote').hidden=false;['obRacks','obTraj','obEvents'].forEach(function(i){$(i).innerHTML=''});$('idxTxt').textContent='Aumentos por índices disponibles solo para Argentina.';return}
   $('obNote').hidden=true;
-  var Fx=obFactors(P),ind=Fx.ind,RF=relFactors(P),u=OB_CFG.umbral/100,h;
+  var Fx=obFactors(P),ind=Fx.ind,RF=relFactors(P),C=obCfg(P),u=C.umbral/100,h;
+  renderObBase(Fx);
   var fams=[['mo','FADEEAC mano de obra'],['cedol','CEDOL sin transporte'],['usd','Dólar BNA venta'],['tte','CEDOL distribución']];
   h='<thead><tr><th>Índice</th><th>Base vigente</th><th>Último real</th><th>Acumulado vs base</th><th>Estado</th><th>Efecto vs noviembre en '+lbl(P.month)+'</th></tr></thead><tbody>';
   fams.forEach(function(fm){
     var f=fm[0],lr=lastRealIdx(ind,f);if(!lr)return;
     var fam=f==='tte'?'tte':'whs',evs=Fx.events.filter(function(e){return e.fam===fam&&e.mesIndice<lr}),base,bm;
-    if(f==='tte'){if(evs.length){bm=evs[evs.length-1].mesIndice;base=Fx.I[bm].tte}else{bm=OB_CFG.baseTte.mes;base=OB_CFG.baseTte.val}}
-    else{if(evs.length){bm=evs[evs.length-1].mesIndice;base=Fx.I[bm][f]}else{bm=OB_CFG.baseWhs.mes;base=OB_CFG.baseWhs[f]}}
+    if(f==='tte'){if(evs.length){bm=evs[evs.length-1].mesIndice;base=Fx.I[bm].tte}else{bm=C.baseTte.mes;base=C.baseTte.val}}
+    else{if(evs.length){bm=evs[evs.length-1].mesIndice;base=Fx.I[bm][f]}else{bm=C.baseWhs.mes;base=C.baseWhs[f]}}
     var v=+ind[lr][f],acc=v/base-1;
     h+='<tr><td>'+fm[1]+'</td><td>'+lbl(bm)+': '+f0(base)+'</td><td>'+lbl(lr)+': '+f0(v)+'</td><td>'+sg(acc,2)+'</td><td>'+(f==='usd'?'<span class="pill">Acompaña</span>':stateOf(acc,u))+'</td><td>'+(P.useIdx?sg(RF[f]-1,2):'—')+'</td></tr>';
   });
@@ -1109,6 +1183,18 @@ function bind(){
     var key=t.getAttribute('data-k');if(!key)return;
     l[key]=t.getAttribute('data-pct')==='1'?v/100:v;render();
   });
+  $('ob_baseWhs').addEventListener('change',function(e){setBase('whs',e.target.value);render()});
+  $('ob_baseTte').addEventListener('change',function(e){setBase('tte',e.target.value);render()});
+  $('ob_umbral').addEventListener('change',function(e){var v=parseFloat(e.target.value);if(!(v>0))return;var C=clone(obCfg(P));C.umbral=v;P.obCfg=C;render()});
+  $('ob_resetBase').addEventListener('click',function(){delete P.obCfg;render();toast('Base original restablecida')});
+  $('ob_regFam').addEventListener('change',function(){$('ob_regMes').value='';render()});
+  $('ob_reg').addEventListener('click',function(){var fam=$('ob_regFam').value,k=$('ob_regMes').value;if(!k)return;P.obAj=P.obAj||[];P.obAj.push({fam:fam,mesIndice:k,mesAplica:mk(k,1),nota:$('ob_regNota').value.trim()});setBase(fam,k);$('ob_regNota').value='';render();toast('Ajuste registrado: base '+(fam==='tte'?'transporte':'warehouse')+' '+lbl(k))});
+  $('obAjTable').addEventListener('click',function(e){var b=e.target.closest('button[data-ajdel]');if(!b)return;P.obAj.splice(+b.getAttribute('data-ajdel'),1);render()});
+  $('fac_mes').addEventListener('change',function(e){FAC_M=e.target.value;var b=$('fac_clear');b.textContent='Borrar este mes';b.removeAttribute('data-armed');render()});
+  $('facTable').addEventListener('change',function(e){var t=e.target;if(!t.hasAttribute('data-fac'))return;var o=facGet(FAC_M);if(t.value==='')delete o[t.getAttribute('data-fac')];else o[t.getAttribute('data-fac')]=parseFloat(t.value);facSet(FAC_M,o);render()});
+  $('fac_nota').addEventListener('change',function(e){var o=facGet(FAC_M);o.nota=e.target.value;facSet(FAC_M,o)});
+  $('fac_clear').addEventListener('click',function(e){var b=e.currentTarget;if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: borrar factura de '+lbl(FAC_M);return}b.removeAttribute('data-armed');b.textContent='Borrar este mes';facSet(FAC_M,null);render();toast('Factura de '+lbl(FAC_M)+' borrada')});
+  $('fac_copy').addEventListener('click',function(){var rows=[['Rubro','Simulado','Factura ID','Delta','Delta %']];facRows(FAC_M).forEach(function(x){if(!x.c&&x.v==null)return;rows.push([x.g,Math.round(x.c),x.v==null?'':Math.round(x.v),x.v==null?'':Math.round(x.v-x.c),x.v==null||!x.c?'':((x.v/x.c-1)*100).toFixed(1)])});var txt='Factura ID '+lbl(FAC_M)+'\n'+rows.map(function(r){return r.join('\t')}).join('\n');try{navigator.clipboard.writeText(txt).then(function(){toast('Tabla copiada')},function(){toast('No se pudo copiar')})}catch(e){toast('No se pudo copiar')}});
   $('b_reset').addEventListener('click',function(){P=clone(P0);L=clone(DEF);TR=TRIPS.map(function(){return [0,0]});buildTables();syncParams();render();toast('Escenario restablecido a noviembre')});
   $('b_copy').addEventListener('click',copySummary);
 }
@@ -1123,6 +1209,10 @@ function copySummary(){
 }
 
 buildTabs();initCtx();var startId=lsGet(LSK+'country');if(!CT[startId])startId='AR';activateCountry(startId,true);bind();render();showTab('pais');
+try{fetch('data/indices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j||!j.indices)return;Object.keys(j.indices).forEach(function(k){var r=j.indices[k],o={};OBF.forEach(function(f){if(hasv(r[f]))o[f]=+r[f]});OB_IDX[k]=Object.assign({},OB_IDX[k]||{},o)});
+  IDX_META.actualizado=j.actualizado||IDX_META.actualizado;IDX_META.fuente=j.fuente||'data/indices.json';render();
+}).catch(function(){})}catch(e){}
 window.__sim={volFor:volFor,compute:compute,P0:P0,DEF:DEF,TRIPS:TRIPS,K:K,BASE:BASE,SHEET:SHEET};
 })();
 </script>
