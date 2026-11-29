@@ -67,6 +67,7 @@ main{min-width:0;display:grid;gap:16px}
 .tabpane.rsm{display:grid;gap:16px}
 .tabpane.rsm[hidden]{display:none}
 .tabs button{flex:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted)}
+.tabs button[data-tab=pais]{color:var(--accent);border-right:1px solid var(--line);margin-right:4px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 .tabpane[hidden]{display:none}
 .scroll{overflow-x:auto;max-width:100%}
@@ -729,7 +730,7 @@ function renderCountries(){
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['pais','País'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['pais','← Países'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
 function buildTabs(){
   var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
@@ -739,6 +740,7 @@ function showTab(id){
   Array.prototype.forEach.call($('tabs').children,function(x){x.setAttribute('aria-selected',x.getAttribute('data-tab')===id)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabpane'),function(p){p.hidden=p.getAttribute('data-tab')!==id});
   $('paneCard').hidden=(id==='pais');
+  $('tabs').hidden=(id==='pais');$('basepill').hidden=(id==='pais');
   $('layoutRoot').className='layout'+(id==='pais'?' nopanel':'');
   try{window.scrollTo(0,0)}catch(e){}
 }
