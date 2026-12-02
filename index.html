@@ -115,6 +115,10 @@ th.proj{color:var(--accent)}
 .flow .fl.out{border-color:var(--accent);background:var(--accent-soft)}
 .flow .op{align-self:center;font-family:var(--f-head);font-size:20px;color:var(--muted)}
 td input.w{width:120px;text-align:left}
+#inpRoot td input.w{width:230px}#inpRoot td input[type=number]{width:118px}#inpRoot td input.s{width:72px}
+#inpRoot details.inpProc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}#inpRoot details.inpProc summary{cursor:pointer;font-size:15px;display:flex;gap:10px;align-items:center}
+#inpRoot h3{margin-top:14px}
+#inpRoot select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink);width:100%}#inpRoot td select{width:auto}
 #simTable td input,#nsTable td input[type=number]{width:108px}
 #nsTable td input.s{width:72px}
 #nsTable td input.w{width:200px}
@@ -155,7 +159,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
       <h2 style="margin-bottom:10px">Escenario</h2>
 
       <div class="grp"><h3>Mes a simular</h3></div>
-      <div class="field"><select id="p_month" aria-label="Mes a simular"></select><span class="hint" id="volTxt"></span><span class="hint">El volumen se arma en la solapa Simulación.</span></div>
+      <div class="field"><select id="p_month" aria-label="Mes a simular"></select><span class="hint" id="volTxt"></span><span class="hint">El volumen se arma en la solapa Volumen.</span></div>
       <div class="grp"><h3>Operación</h3></div>
       <div class="row2">
         <div class="field"><label for="p_days">Días operativos</label><input type="number" id="p_days" min="1" max="31" step="1"></div>
@@ -226,8 +230,11 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
           <p class="note" id="calibNote"></p>
         </div>
 
-        <div class="tabpane" data-tab="simulacion" hidden>
-          <h2 style="margin-top:14px">Volumen del mes</h2>
+        <div class="tabpane" data-tab="inputs" hidden><div id="inpRoot"></div></div>
+
+        <div class="tabpane" data-tab="volumen" hidden>
+          <h2 style="margin-top:14px">Volumen del país</h2>
+          <p class="note" id="volNote" hidden></p>
           <p class="sub">Órdenes por mes, multiplicadas por el basket size (unidades por orden) dan las unidades. Las unidades divididas por las unidades por línea dan las líneas. Esas unidades y líneas mueven el costo de todas las solapas. Base de órdenes: plan de tu planilla Darkstore Cost 2027 (solapa Órdenes Q1).</p>
           <h3>Cadena del mes simulado</h3>
           <div class="flow" id="simFlow"></div>
@@ -698,6 +705,8 @@ function activateCountry(id,first){
   CS[id]={P:P,L:L,TR:TR};CS_ON=true;
   Array.prototype.forEach.call(document.querySelectorAll('.curc'),function(n){n.textContent=CURC});
   $('p_useIdx').disabled=!c.cal;
+  INP=null;inpLoad();
+  var vn=$('volNote');vn.hidden=!!c.cal;vn.textContent=c.cal?'':'Para '+CTRY().n+' el volumen arranca con el plan de Argentina como referencia. Reemplazá órdenes, basket size, unidades por línea y tiendas con el plan del país (file financiero), y cargá las aperturas abajo.';
   buildTables();syncParams();
   if(!first)render();
 }
@@ -726,11 +735,11 @@ function renderCountries(){
   }else{
     info+='<p class="sub" style="margin:8px 0 6px">Plantilla de '+c.n+' en '+c.cur+'. Tiene la misma estructura por proceso que Argentina. El volumen, la dotación y las capacidades parten de los de Argentina como referencia, y los costos están en cero.</p><div class="bar2"><i style="width:'+(pct*100)+'%"></i></div><span class="cm">'+m.f+' de '+m.n+' líneas con costo cargado</span><ol class="steps"><li>Cargá la moneda y el tipo de cambio en el panel de la solapa Simulación.</li><li>Completá el costo por rol en la solapa Personal.</li><li>Cargá máquinas y posiciones en Equipos y almacenaje.</li><li>Completá transporte, aduana, tecnología y otros en Transporte y otros.</li><li>Reemplazá el volumen y la dotación de referencia por los de '+c.n+'.</li></ol>';
   }
-  info+='<div class="btns"><button class="primary" type="button" data-go="simulacion">Continuar con '+c.n+'</button></div></div>';
+  info+='<div class="btns"><button class="primary" type="button" data-go="inputs">Continuar con '+c.n+'</button></div></div>';
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['pais','← Países'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['pais','← Países'],['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
 function buildTabs(){
   var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
@@ -739,9 +748,9 @@ function buildTabs(){
 function showTab(id){
   Array.prototype.forEach.call($('tabs').children,function(x){x.setAttribute('aria-selected',x.getAttribute('data-tab')===id)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabpane'),function(p){p.hidden=p.getAttribute('data-tab')!==id});
-  $('paneCard').hidden=(id==='pais');
+  $('paneCard').hidden=(id==='pais'||id==='simulacion');if(id==='inputs')renderInputs();
   $('tabs').hidden=(id==='pais');$('basepill').hidden=(id==='pais');
-  $('layoutRoot').className='layout'+(id==='pais'?' nopanel':'');
+  $('layoutRoot').className='layout'+(id==='pais'||id==='inputs'?' nopanel':'');
   try{window.scrollTo(0,0)}catch(e){}
 }
 function lineById(id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]}
@@ -863,7 +872,7 @@ function render(){
     var pp=clone(P);pp.sim.volMult=(P.sim.volMult||1)*(1+dv/100);var r=compute(pp,L,TR,K),pu=r.vol.units;
     h+='<tr'+(dv===0?' class="tot"':'')+'><td>'+(dv>0?'+':'')+dv+'%</td><td>'+f0(pu)+'</td><td>'+M(r.total)+'</td><td>'+sg(delta(r.total,ref.total))+'</td><td>'+nf2.format(r.total/pu)+'</td><td class="'+dcls(delta(r.total/pu,ref.total/ref.vol.units))+'">'+sg(delta(r.total/pu,ref.total/ref.vol.units))+'</td><td>'+M(r.byProc.pik)+'</td><td>'+M(r.byProc.dis)+'</td></tr>';});
   h+='</tbody>';$('tSens').innerHTML=h;
-  renderOB();renderFactura();
+  renderOB();renderFactura();if(INP&&$('inpRoot').firstChild)updateInputs();
   renderEvo();
   var vv=R.vol;
   $('volTxt').innerHTML=lbl(P.month)+': '+f0(vv.orders)+' órdenes · '+nf2.format(vv.units/1e6)+' M unidades · '+f0(vv.lines/1000)+' k líneas';
@@ -1093,6 +1102,158 @@ function renderOB(){
   $('idxTxt').innerHTML=P.useIdx?('Vs noviembre: MO '+sg(RF.mo-1)+' · CEDOL '+sg(RF.cedol-1)+' · USD '+sg(RF.usd-1)+' · TTE '+sg(RF.tte-1)+(nxt?'<br>Próximo gatillo: '+lbl(nxt.mesAplica)+(nxt.proj?' (estimado)':''):'')):'Índices desactivados: solo rigen los extras.';
 }
 
+/* ---------- Inputs por país (estructura de «Herramienta Costos») ---------- */
+var INP_PROC=[['rec','Recepción'],['alm','Almacenamiento'],['rea','Reabastecimiento'],['pik','Picking'],['adu','Aduana'],['des','Despacho']];
+var INP_PMAP={rec:'rec',gua:'alm',alm:'alm',inv:'alm',rea:'rea',pik:'pik',des:'des',adu:'adu'};
+var INP_K='cdsim.inputs.v1.',INP=null,INP_TOUCH=false;
+var DRV_OPT=[['lines','líneas/día'],['units','unidades/día'],['orders','órdenes/día'],['','sin capacidad']];
+function inpBlank(){
+  var o={general:{diasLab:25,diasFest:0,cdPropio:'no',agua:0,luz:0,internet:0,feePct:0,hheePct:0,roles:[],mgmt:[],lic:[],ops:[],inv:[],otros:[]},proc:{},almac:{prov:'',pos:[{temp:'Secos',tipo:'posiciones',cant:0,costo:0},{temp:'Refrigerados',tipo:'posiciones',cant:0,costo:0},{temp:'Congelados',tipo:'posiciones',cant:0,costo:0},{temp:'Oficinas',tipo:'m²',cant:0,costo:0}]},sum:[{item:'Cintas',cant:0,precio:0},{item:'Stretch',cant:0,precio:0},{item:'Precintos',cant:0,precio:0}]};
+  INP_PROC.forEach(function(p){o.proc[p[0]]={roles:[],maq:[],lic:[]}});
+  return o;
+}
+function domProc(al){var b=null,bv=-1,k;for(k in al){if(al[k]>bv&&INP_PMAP[k]){bv=al[k];b=INP_PMAP[k]}}return b}
+function inpFromModel(){
+  var o=inpBlank(),d=P0.days;o.general.diasLab=d;o.general.hheePct=+(P0.hheePct*100).toFixed(2);
+  DEF.forEach(function(l){
+    if(l.t==='mgmt'){o.general.mgmt.push({rol:l.n,cant:1,costo:Math.round(l.monthly*K)});return}
+    if(l.t==='rol'){var pr=domProc(l.alloc),hb=BASE.heads[l.id]!=null?BASE.heads[l.id]:l.heads,row={rol:l.n,cant:+(+hb).toFixed(2),costo:Math.round(l.daily*d*K),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''};
+      if(pr)o.proc[pr].roles.push(row);else o.general.roles.push(row);return}
+    if(l.t==='maq'){var pm=domProc(l.alloc)||'alm';o.proc[pm].maq.push({tipo:l.n,cant:BASE.heads[l.id]!=null?+(+BASE.heads[l.id]).toFixed(2):l.qty,costo:Math.round(l.unit),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''});return}
+    if(l.t==='alm'){var t=/congel/i.test(l.n)?2:(/refrig/i.test(l.n)?1:0),ps=o.almac.pos[t];var c=ps.cant*ps.costo+l.qty*l.rate*30;ps.cant+=l.qty;ps.costo=ps.cant?Math.round(c/ps.cant):0;return}
+    if(l.t==='amt'){
+      if(l.g==='Distribución')return;
+      if(/Planexware|Copernico|Dispatchtrack/.test(l.g)){o.general.lic.push({lic:l.n,cant:1,costo:l.amount});return}
+      if(l.g==='Gastos operativos'){o.general.ops.push({item:l.n,monto:l.amount});return}
+      if(l.g==='Inversiones'){o.general.inv.push({item:l.n,monto:l.amount});return}
+      if(/Brisol|Marken/.test(l.n)){o.sum.push({item:l.n,cant:1,precio:l.amount});return}
+      o.general.otros.push({item:l.n,monto:l.amount});
+    }
+  });
+  o.almac.prov='ID Logistics';
+  return o;
+}
+function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
+function inpSave(){lsSet(INP_K+CUR_ID,JSON.stringify(INP))}
+function inpGet(path){var a=path.split('.'),o=INP;for(var i=0;i<a.length;i++){if(o==null)return null;o=o[a[i]]}return o}
+function inpSet(path,v){var a=path.split('.'),o=INP;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+function inN(path,step,cls){var v=inpGet(path);return '<input type="number" class="'+(cls||'')+'" data-inp="'+path+'" step="'+(step||1)+'" value="'+(v==null||v===''?'':v)+'" aria-label="'+path+'">'}
+function inT(path,cls,ph){var v=inpGet(path);return '<input type="text" class="'+(cls||'w')+'" data-inp="'+path+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'" aria-label="'+path+'">'}
+function inDrv(path){var v=inpGet(path)||'';return '<select data-inp="'+path+'" aria-label="Productividad medida en">'+DRV_OPT.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+function delB(path,i){return '<button type="button" data-inpdel="'+path+'|'+i+'" aria-label="Quitar fila">Quitar</button>'}
+function addB(path,label){return '<button type="button" data-inpadd="'+path+'">'+label+'</button>'}
+function demandPerDay(drv){var v=volFor(P),d=P.days||1;return drv==='lines'?v.lines/d:(drv==='units'?v.units/d:(drv==='orders'?v.orders/d:0))}
+function capTable(path,rows,nameKey,nameLbl){
+  var h='<table><thead><tr><th style="text-align:left">'+nameLbl+'</th><th>Cantidad</th><th>Costo mensual por '+(nameKey==='rol'?'persona':'equipo')+' ('+CURC+')</th><th>Productividad por '+(nameKey==='rol'?'persona':'equipo')+' por día</th><th>Medida en</th><th>Capacidad por día</th><th>Demanda por día</th><th>Utilización</th><th>Costo del mes</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr><td>'+inT(p+'.'+nameKey)+'</td><td>'+inN(p+'.cant',0.5,'s')+'</td><td>'+inN(p+'.costo',1000)+'</td><td>'+inN(p+'.prod',1,'s')+'</td><td>'+inDrv(p+'.drv')+'</td><td data-ic="cap|'+p+'"></td><td data-ic="dem|'+p+'"></td><td data-ic="util|'+p+'"></td><td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="10" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
+  return h+'</tbody></table>';
+}
+function simpleTable(path,rows,cols){
+  var h='<table><thead><tr>'+cols.map(function(c,j){return '<th'+(j===0?' style="text-align:left"':'')+'>'+c[1]+'</th>'}).join('')+'<th>Costo del mes</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr>'+cols.map(function(c){return '<td>'+(c[2]==='t'?inT(p+'.'+c[0]):inN(p+'.'+c[0],c[3]||1,c[4]||''))+'</td>'}).join('')+'<td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="'+(cols.length+2)+'" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
+  return h+'</tbody></table>';
+}
+function rowCost(path){var r=inpGet(path);if(!r)return 0;if('monto' in r)return +r.monto||0;if('precio' in r)return (+r.cant||0)*(+r.precio||0);return (+r.cant||0)*(+r.costo||0)}
+function renderInputs(){
+  if(!INP)inpLoad();
+  var c=CTRY(),g='general',h='';
+  h+='<h2 style="margin-top:14px">Inputs de la operación · '+c.n+'</h2>';
+  h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas amarillas con los datos de '+c.n+'.')+'</p>';
+  h+='<div class="kpis" id="inpKpis" style="margin:10px 0 16px"></div>';
+  // General
+  h+='<h3>General</h3><div class="fgrid">'+
+    '<div class="field"><label>Días laborales del mes</label>'+inN(g+'.diasLab',1)+'</div>'+
+    '<div class="field"><label>Días festivos</label>'+inN(g+'.diasFest',1)+'</div>'+
+    '<div class="field"><label>CD propio</label><select data-inp="'+g+'.cdPropio"><option value="no"'+(INP.general.cdPropio!=='si'?' selected':'')+'>No (operador logístico)</option><option value="si"'+(INP.general.cdPropio==='si'?' selected':'')+'>Sí</option></select></div>'+
+    '<div class="field"><label>Fee del operador (% de intermediación)</label>'+inN(g+'.feePct',0.1)+'</div>'+
+    '<div class="field"><label>Agua (mensual)</label>'+inN(g+'.agua',1000)+'</div>'+
+    '<div class="field"><label>Luz (mensual)</label>'+inN(g+'.luz',1000)+'</div>'+
+    '<div class="field"><label>Internet (mensual)</label>'+inN(g+'.internet',1000)+'</div>'+
+    '<div class="field"><label>Horas extra y adicionales (% sobre personal)</label>'+inN(g+'.hheePct',0.5)+'</div></div>';
+  h+='<h3>Management</h3><div class="scroll">'+simpleTable(g+'.mgmt',INP.general.mgmt,[['rol','Rol','t'],['cant','Cantidad','n',1,'s'],['costo','Costo por rol para la compañía','n',1000]])+'</div><div class="btns">'+addB(g+'.mgmt','Agregar rol')+'</div>';
+  h+='<h3>Roles generales (sin proceso)</h3><div class="scroll">'+capTable(g+'.roles',INP.general.roles,'rol','Rol')+'</div><div class="btns">'+addB(g+'.roles','Agregar rol')+'</div>';
+  // Procesos
+  INP_PROC.forEach(function(pp){
+    var id=pp[0],b='proc.'+id,pr=INP.proc[id];
+    h+='<details class="inpProc" open><summary><b>'+pp[1]+'</b> <span class="pill" data-ic="ptot|'+id+'"></span></summary>';
+    if(id==='alm'){
+      h+='<div class="fgrid"><div class="field"><label>Proveedor de las posiciones</label>'+inT('almac.prov','w','Ej.: ID Logistics')+'</div></div>';
+      h+='<h3>Posiciones contratadas por temperatura</h3><div class="scroll">'+simpleTable('almac.pos',INP.almac.pos,[['temp','Temperatura','t'],['tipo','Unidad (posiciones o m²)','t'],['cant','Cantidad (capacidad)','n',10],['costo','Costo por posición o m² por mes','n',10]])+'</div><div class="btns">'+addB('almac.pos','Agregar posición')+'</div>';
+    }
+    h+='<h3>Personal</h3><div class="scroll">'+capTable(b+'.roles',pr.roles,'rol','Rol')+'</div><div class="btns">'+addB(b+'.roles','Agregar rol')+'</div>';
+    h+='<h3>Máquinas</h3><div class="scroll">'+capTable(b+'.maq',pr.maq,'tipo','Tipo de máquina')+'</div><div class="btns">'+addB(b+'.maq','Agregar máquina')+'</div>';
+    h+='<h3>Licencias</h3><div class="scroll">'+simpleTable(b+'.lic',pr.lic,[['lic','Licencia','t'],['cant','Cantidad','n',1,'s'],['costo','Costo mensual por licencia','n',1000]])+'</div><div class="btns">'+addB(b+'.lic','Agregar licencia')+'</div>';
+    h+='</details>';
+  });
+  // Resto
+  h+='<details class="inpProc" open><summary><b>Sistemas, gastos operativos e inversiones</b> <span class="pill" data-ic="ptot|gen"></span></summary>';
+  h+='<h3>Licencias y sistemas del CD</h3><div class="scroll">'+simpleTable(g+'.lic',INP.general.lic,[['lic','Sistema','t'],['cant','Cantidad','n',1,'s'],['costo','Costo mensual','n',1000]])+'</div><div class="btns">'+addB(g+'.lic','Agregar sistema')+'</div>';
+  h+='<h3>Gastos operativos</h3><div class="scroll">'+simpleTable(g+'.ops',INP.general.ops,[['item','Concepto','t'],['monto','Monto mensual','n',1000]])+'</div><div class="btns">'+addB(g+'.ops','Agregar gasto')+'</div>';
+  h+='<h3>Inversiones (cuota mensual)</h3><div class="scroll">'+simpleTable(g+'.inv',INP.general.inv,[['item','Inversión','t'],['monto','Cuota mensual','n',1000]])+'</div><div class="btns">'+addB(g+'.inv','Agregar inversión')+'</div>';
+  h+='<h3>Otros costos del CD</h3><div class="scroll">'+simpleTable(g+'.otros',INP.general.otros,[['item','Concepto','t'],['monto','Monto mensual','n',1000]])+'</div><div class="btns">'+addB(g+'.otros','Agregar costo')+'</div>';
+  h+='</details>';
+  h+='<details class="inpProc" open><summary><b>Suministros</b> <span class="pill" data-ic="ptot|sum"></span></summary><div class="scroll">'+simpleTable('sum',INP.sum,[['item','Suministro','t'],['cant','Cantidad por mes','n',1],['precio','Precio unitario','n',1]])+'</div><div class="btns">'+addB('sum','Agregar suministro')+'</div></details>';
+  h+='<h3 style="margin-top:18px">Resumen por proceso</h3><div class="scroll"><table id="inpSum"></table></div>';
+  h+='<p class="note">No incluye distribución (transporte a tiendas), que se modela aparte. '+(c.cal?'Para Argentina, el total se compara con el modelo calibrado del simulador sin distribución.':'')+' Lo que cargues se guarda en este navegador, por país.</p>';
+  h+='<div class="btns"><button type="button" id="inp_reset">'+(c.cal?'Volver a la precarga de noviembre':'Vaciar inputs')+'</button></div>';
+  $('inpRoot').innerHTML=h;
+  updateInputs();
+}
+function inpTotals(){
+  var t={byProc:{},pers:0,maq:0,lic:0,alm:0,ops:0,inv:0,otros:0,sum:0,serv:0,mgmt:0,hhee:0,fee:0,total:0},g=INP.general;
+  function s(arr){var x=0;(arr||[]).forEach(function(r){x+=('monto' in r)?(+r.monto||0):(('precio' in r)?(+r.cant||0)*(+r.precio||0):(+r.cant||0)*(+r.costo||0))});return x}
+  INP_PROC.forEach(function(pp){var pr=INP.proc[pp[0]],a=s(pr.roles),b=s(pr.maq),c=s(pr.lic),d=pp[0]==='alm'?s(INP.almac.pos):0;t.pers+=a;t.maq+=b;t.lic+=c;t.alm+=d;t.byProc[pp[0]]={pers:a,maq:b,lic:c,alm:d,tot:a+b+c+d}});
+  var gr=s(g.roles);t.pers+=gr;t.mgmt=s(g.mgmt);t.lic+=s(g.lic);t.ops=s(g.ops);t.inv=s(g.inv);t.otros=s(g.otros);t.sum=s(INP.sum);t.serv=(+g.agua||0)+(+g.luz||0)+(+g.internet||0);
+  t.hhee=(t.pers+t.mgmt)*(+g.hheePct||0)/100;
+  var sub=t.pers+t.mgmt+t.hhee+t.maq+t.lic+t.alm+t.ops+t.inv+t.otros+t.sum+t.serv;
+  t.fee=sub*(+g.feePct||0)/100;t.total=sub+t.fee;t.genTot=gr+t.mgmt+s(g.lic)+t.ops+t.inv+t.otros+t.serv;
+  return t;
+}
+function updateInputs(){
+  if(!INP||!$('inpRoot').firstChild)return;
+  Array.prototype.forEach.call(document.querySelectorAll('#inpRoot [data-ic]'),function(td){
+    var a=td.getAttribute('data-ic').split('|'),k=a[0],p=a[1];
+    if(k==='ptot'){var T=inpTotals();td.textContent=M(p==='gen'?T.genTot:(p==='sum'?T.sum:T.byProc[p].tot))+' M '+CURC+' por mes';return}
+    var r=inpGet(p);if(!r)return;
+    if(k==='tot'){td.textContent=f0(rowCost(p));return}
+    var cap=(+r.cant||0)*(+r.prod||0),dem=r.drv?demandPerDay(r.drv):0;
+    if(k==='cap')td.textContent=r.drv&&r.prod?f0(cap):'—';
+    else if(k==='dem')td.textContent=r.drv?f0(dem):'—';
+    else if(k==='util'){if(!r.drv||!cap){td.textContent='—';td.className='';return}var u=dem/cap;td.textContent=pc(u,0);td.className=u>1.0001?'up':(u>0.9?'warn':'')}
+  });
+  var T=inpTotals(),R=compute(P,L,TR,K),V=R.vol,cal=CTRY().cal,ref=cal?R.whse:null;
+  var k=[['Costo mensual de la operación',M(T.total)+' M',CURC+(P.fx?' · US$ '+f0(T.total/P.fx):'')],
+    ['Personal (incl. management y HHEE)',M(T.pers+T.mgmt+T.hhee)+' M',T.total?pc((T.pers+T.mgmt+T.hhee)/T.total,0)+' del total':'—'],
+    ['Costo por unidad',V.units?'$ '+nf2.format(T.total/V.units):'—',f0(V.units)+' unidades en '+lbl(P.month)],
+    ['Costo por línea',V.lines?'$ '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
+    [cal?'Modelo calibrado (sin distribución)':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Diferencia '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M':'cargadas en Inputs']];
+  $('inpKpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
+  var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>Capacidad personas / día (rol más justo)</th><th>Capacidad equipos / día (equipo más justo)</th><th>Demanda / día</th><th>Cuello de botella</th></tr></thead><tbody>';
+  INP_PROC.forEach(function(pp){var b=T.byProc[pp[0]],pr=INP.proc[pp[0]],cp=capOf(pr.roles),cm=capOf(pr.maq),drv=cp.drv||cm.drv,dem=drv?demandPerDay(drv):0;
+    var bott='—';if(drv&&dem){var up=cp.cap?dem/cp.cap:null,um=cm.cap?dem/cm.cap:null;var w=(up||0)>=(um||0)?['Personas',up]:['Equipos',um];if(w[1]!=null)bott=w[0]+' '+pc(w[1],0)}
+    h+='<tr><td style="text-align:left">'+pp[1]+'</td><td>'+M(b.pers)+'</td><td>'+M(b.maq)+'</td><td>'+M(b.lic)+'</td><td>'+M(b.alm)+'</td><td><b>'+M(b.tot)+'</b></td><td>'+(cp.cap?f0(cp.cap)+' '+DRVL[cp.drv]:'—')+'</td><td>'+(cm.cap?f0(cm.cap)+' '+DRVL[cm.drv]:'—')+'</td><td>'+(drv?f0(dem)+' '+DRVL[drv]:'—')+'</td><td>'+bott+'</td></tr>'});
+  [['Management',T.mgmt],['Roles generales',T.pers-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].pers},0)],['Horas extra y adicionales',T.hhee],['Sistemas y licencias generales',T.lic-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].lic},0)],['Gastos operativos',T.ops],['Inversiones',T.inv],['Otros costos',T.otros],['Suministros',T.sum],['Servicios públicos',T.serv],['Fee del operador',T.fee]].forEach(function(x){if(!x[1])return;h+='<tr><td style="text-align:left">'+x[0]+'</td><td colspan="4"></td><td><b>'+M(x[1])+'</b></td><td colspan="4"></td></tr>'});
+  h+='<tr class="tot"><td style="text-align:left">Total (M '+CURC+')</td><td>'+M(T.pers)+'</td><td>'+M(T.maq)+'</td><td>'+M(T.lic)+'</td><td>'+M(T.alm)+'</td><td>'+M(T.total)+'</td><td colspan="4"></td></tr></tbody>';
+  $('inpSum').innerHTML=h;
+}
+function capOf(rows){var o={cap:0,drv:''},cnt={};(rows||[]).forEach(function(r){if(!r.drv||!r.prod)return;var cc=(+r.cant||0)*(+r.prod||0);cnt[r.drv]=cnt[r.drv]==null?cc:Math.min(cnt[r.drv],cc)});var best=null;for(var k in cnt)if(best==null||k==='lines'||(best!=='lines'&&cnt[k]>cnt[best]))best=k;if(best){o.cap=cnt[best];o.drv=best}return o}
+function countHeads(){var n=0;INP.general.roles.concat(INP.general.mgmt).forEach(function(r){n+=+r.cant||0});INP_PROC.forEach(function(pp){INP.proc[pp[0]].roles.forEach(function(r){n+=+r.cant||0})});return n}
+function bindInputs(){
+  var root=$('inpRoot');
+  function onEdit(e,full){var t=e.target,p=t.getAttribute&&t.getAttribute('data-inp');if(!p)return;var v=t.type==='number'?(t.value===''?0:parseFloat(t.value)):t.value;if(t.type==='number'&&isNaN(v))return;inpSet(p,v);inpSave();if(full)renderInputs();else updateInputs()}
+  root.addEventListener('input',function(e){if(e.target.tagName==='INPUT')onEdit(e,false)});
+  root.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onEdit(e,false)});
+  root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-inpadd')){var p=b.getAttribute('data-inpadd'),arr=inpGet(p),last=p.split('.').pop(),row;
+      if(last==='roles')row={rol:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
+      arr.push(row);inpSave();renderInputs();return}
+    if(b.hasAttribute('data-inpdel')){var q=b.getAttribute('data-inpdel').split('|');inpGet(q[0]).splice(+q[1],1);inpSave();renderInputs();return}
+    if(b.id==='inp_reset'){if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: se pierde lo cargado';return}INP=CTRY().cal?inpFromModel():inpBlank();inpSave();renderInputs();toast('Inputs restablecidos')}
+  });
+}
+
 /* ---------- Pantalla de Simulación ---------- */
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function buildSim(){
@@ -1160,7 +1321,7 @@ function bind(){
   document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'&&t.hasAttribute('data-ns')){var q=t.getAttribute('data-ns').split('|');P.sim.ns[+q[0]][q[1]]=t.value;render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.hasAttribute('data-nsdel')){P.sim.ns.splice(+b.getAttribute('data-nsdel'),1);buildNs();render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-ctry')){activateCountry(b.getAttribute('data-ctry'));showTab('simulacion')}
+    if(b.hasAttribute('data-ctry')){activateCountry(b.getAttribute('data-ctry'));showTab('inputs')}
     else if(b.hasAttribute('data-go'))showTab(b.getAttribute('data-go'));
     else if(b.id==='basepill')showTab('pais')});
   $('ns_add').addEventListener('click',function(){P.sim.ns.push({n:'Nueva tienda',open:'2027-05',reg:AVG_TIPO,canib:15});buildNs();render()});
@@ -1185,6 +1346,7 @@ function bind(){
     var key=t.getAttribute('data-k');if(!key)return;
     l[key]=t.getAttribute('data-pct')==='1'?v/100:v;render();
   });
+  bindInputs();
   $('ob_baseWhs').addEventListener('change',function(e){setBase('whs',e.target.value);render()});
   $('ob_baseTte').addEventListener('change',function(e){setBase('tte',e.target.value);render()});
   $('ob_umbral').addEventListener('change',function(e){var v=parseFloat(e.target.value);if(!(v>0))return;var C=clone(obCfg(P));C.umbral=v;P.obCfg=C;render()});
