@@ -117,7 +117,8 @@ th.proj{color:var(--accent)}
 .flow .op{align-self:center;font-family:var(--f-head);font-size:20px;color:var(--muted)}
 td input.w{width:120px;text-align:left}
 #inpRoot td input.w{width:230px}#inpRoot td input.wl{width:420px;text-align:left}#inpRoot td input[type=number]{width:118px}#inpRoot td input.s{width:72px}
-#inpRoot details.inpProc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}#inpRoot details.inpProc summary{cursor:pointer;font-size:15px;display:flex;gap:10px;align-items:center}
+#inpRoot details.inpProc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}#inpRoot details.inpProc summary{cursor:pointer;font-family:var(--f-head);font-size:22px;font-weight:700;display:flex;gap:12px;align-items:center;padding:4px 0 6px}#inpRoot details.inpProc summary .pill{font-size:13px;font-family:var(--f-body)}#inpRoot details.inpProc{border-left:4px solid var(--accent)}#inpRoot details.inpProc[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+#inpRoot td input.wm{width:300px;text-align:left}
 #inpRoot h3{margin-top:14px}
 #inpRoot select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink);width:100%}#inpRoot td select{width:auto}
 #simTable td input,#nsTable td input[type=number]{width:108px}
@@ -1116,12 +1117,13 @@ function inpBlank(){
   INP_PROC.forEach(function(p){o.proc[p[0]]={roles:[],maq:[],lic:[]}});
   return o;
 }
+var TAREA={r_adm:'Gestión administrativa, documentación y reportes',r_inv:'Conteos cíclicos, ajustes y control de stock',r_maq:'Guardado y bajada de pallets con reach o autoelevador',r_rea:'Reposición de las posiciones de picking',r_ctr:'Control de cantidades y calidad de lo recibido',r_sep:'Descarga de camiones y reacondicionamiento de mercadería',r_pik:'Preparación de los pedidos de tiendas (secos y congelados)',r_des:'Consolidación y carga de pedidos en los camiones'};
 function domProc(al){var b=null,bv=-1,k;for(k in al){if(al[k]>bv&&INP_PMAP[k]){bv=al[k];b=INP_PMAP[k]}}return b}
 function inpFromModel(){
   var o=inpBlank(),d=P0.days;o.general.diasLab=d;o.general.hheePct=+(P0.hheePct*100).toFixed(2);
   DEF.forEach(function(l){
     if(l.t==='mgmt'){o.general.mgmt.push({src:l.id,rol:l.n,incluye:'',cant:1,costo:Math.round(l.monthly*K)});return}
-    if(l.t==='rol'){var pr=domProc(l.alloc),hb=BASE.heads[l.id]!=null?BASE.heads[l.id]:l.heads,row={src:l.id,rol:l.n,cant:+(+hb).toFixed(2),costo:Math.round(l.daily*d*K),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''};
+    if(l.t==='rol'){var pr=domProc(l.alloc),hb=BASE.heads[l.id]!=null?BASE.heads[l.id]:l.heads,row={src:l.id,rol:l.n,tarea:TAREA[l.id]||'',cant:+(+hb).toFixed(2),costo:Math.round(l.daily*d*K),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''};
       if(pr)o.proc[pr].roles.push(row);else o.general.roles.push(row);return}
     if(l.t==='maq'){var pm=domProc(l.alloc)||'alm';o.proc[pm].maq.push({src:l.id,tipo:l.n,cant:BASE.heads[l.id]!=null?+(+BASE.heads[l.id]).toFixed(2):l.qty,costo:Math.round(l.unit),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''});return}
     if(l.t==='alm'){var t=/congel/i.test(l.n)?2:(/refrig/i.test(l.n)?1:0),ps=o.almac.pos[t];var c=ps.cant*ps.costo+l.qty*l.rate*30;ps.cant+=l.qty;ps.costo=ps.cant?Math.round(c/ps.cant):0;return}
@@ -1138,7 +1140,7 @@ function inpFromModel(){
   o.almac.prov='ID Logistics';
   return o;
 }
-function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
+function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;var all=o.general.roles.slice();INP_PROC.forEach(function(pp){all=all.concat(o.proc[pp[0]].roles)});all.forEach(function(r){if(r.tarea==null)r.tarea=TAREA[r.src]||''});return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
 function inpSave(){lsSet(INP_K+CUR_ID,JSON.stringify(INP))}
 function inpGet(path){var a=path.split('.'),o=INP;for(var i=0;i<a.length;i++){if(o==null)return null;o=o[a[i]]}return o}
 function inpSet(path,v){var a=path.split('.'),o=INP;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
@@ -1150,9 +1152,9 @@ function delB(path,i){return '<button type="button" data-inpdel="'+path+'|'+i+'"
 function addB(path,label){return '<button type="button" data-inpadd="'+path+'">'+label+'</button>'}
 function demandPerDay(drv){var v=volFor(P),d=P.days||1;return drv==='lines'?v.lines/d:(drv==='units'?v.units/d:(drv==='orders'?v.orders/d:0))}
 function capTable(path,rows,nameKey,nameLbl){
-  var h='<table><thead><tr><th style="text-align:left">'+nameLbl+'</th><th>Cantidad</th><th>Costo mensual por '+(nameKey==='rol'?'persona':'equipo')+' ('+CURC+')</th><th>Productividad por '+(nameKey==='rol'?'persona':'equipo')+' por día</th><th>Medida en</th><th>Capacidad por día</th><th>Demanda por día</th><th>Utilización</th><th>Costo del mes</th><th></th></tr></thead><tbody>';
-  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr><td>'+inT(p+'.'+nameKey)+'</td><td>'+inN(p+'.cant',0.5,'s')+'</td><td>'+inN(p+'.costo',1000)+'</td><td>'+inN(p+'.prod',1,'s')+'</td><td>'+inDrv(p+'.drv')+'</td><td data-ic="cap|'+p+'"></td><td data-ic="dem|'+p+'"></td><td data-ic="util|'+p+'"></td><td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
-  if(!rows.length)h+='<tr><td colspan="10" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
+  var isR=nameKey==='rol';var h='<table><thead><tr><th style="text-align:left">'+nameLbl+'</th>'+(isR?'<th style="text-align:left">Tarea</th>':'')+'<th>Cantidad</th><th>Costo mensual por '+(nameKey==='rol'?'persona':'equipo')+' ('+CURC+')</th><th>Productividad por '+(nameKey==='rol'?'persona':'equipo')+' por día</th><th>Medida en</th><th>Capacidad por día</th><th>Demanda por día</th><th>Utilización</th><th>Costo del mes</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr><td>'+inT(p+'.'+nameKey)+'</td>'+(isR?'<td>'+inT(p+'.tarea','wm','Breve descripción de la tarea')+'</td>':'')+'<td>'+inN(p+'.cant',0.5,'s')+'</td><td>'+inN(p+'.costo',1000)+'</td><td>'+inN(p+'.prod',1)+'</td><td>'+inDrv(p+'.drv')+'</td><td data-ic="cap|'+p+'"></td><td data-ic="dem|'+p+'"></td><td data-ic="util|'+p+'"></td><td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="'+(isR?11:10)+'" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
   return h+'</tbody></table>';
 }
 function simpleTable(path,rows,cols){
@@ -1300,7 +1302,7 @@ function bindInputs(){
   root.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onEdit(e,false)});
   root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-inpadd')){var p=b.getAttribute('data-inpadd'),arr=inpGet(p),last=p.split('.').pop(),row;
-      if(last==='roles')row={rol:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',incluye:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
+      if(last==='roles')row={rol:'',tarea:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',incluye:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
       arr.push(row);inpSave();applyInputs();render();renderInputs();return}
     if(b.hasAttribute('data-inpdel')){var q=b.getAttribute('data-inpdel').split('|');inpGet(q[0]).splice(+q[1],1);inpSave();applyInputs();render();renderInputs();return}
     if(b.id==='inp_reset'){if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: se pierde lo cargado';return}INP=CTRY().cal?inpFromModel():inpBlank();inpSave();applyInputs();render();renderInputs();toast('Inputs restablecidos')}
