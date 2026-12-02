@@ -1145,6 +1145,7 @@ function inpSet(path,v){var a=path.split('.'),o=INP;for(var i=0;i<a.length-1;i++
 function inN(path,step,cls){var v=inpGet(path);return '<input type="number" class="'+(cls||'')+'" data-inp="'+path+'" step="'+(step||1)+'" value="'+(v==null||v===''?'':v)+'" aria-label="'+path+'">'}
 function inT(path,cls,ph){var v=inpGet(path);return '<input type="text" class="'+(cls||'w')+'" data-inp="'+path+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'" aria-label="'+path+'">'}
 function inDrv(path){var v=inpGet(path)||'';return '<select data-inp="'+path+'" aria-label="Productividad medida en">'+DRV_OPT.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+function inSel(path,opts){var v=inpGet(path)||opts[0];return '<select data-inp="'+path+'" aria-label="Unidad">'+opts.map(function(o){return '<option value="'+o+'"'+(o===v?' selected':'')+'>'+(o==='m²'?'Metros cuadrados (m²)':'Posiciones')+'</option>'}).join('')+'</select>'}
 function delB(path,i){return '<button type="button" data-inpdel="'+path+'|'+i+'" aria-label="Quitar fila">Quitar</button>'}
 function addB(path,label){return '<button type="button" data-inpadd="'+path+'">'+label+'</button>'}
 function demandPerDay(drv){var v=volFor(P),d=P.days||1;return drv==='lines'?v.lines/d:(drv==='units'?v.units/d:(drv==='orders'?v.orders/d:0))}
@@ -1155,8 +1156,8 @@ function capTable(path,rows,nameKey,nameLbl){
   return h+'</tbody></table>';
 }
 function simpleTable(path,rows,cols){
-  var h='<table><thead><tr>'+cols.map(function(c,j){return '<th'+(c[2]==='t'?' style="text-align:left"':'')+'>'+c[1]+'</th>'}).join('')+'<th>Costo del mes</th><th></th></tr></thead><tbody>';
-  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr>'+cols.map(function(c){return '<td>'+(c[2]==='t'?inT(p+'.'+c[0],c[4]||'w',c[3]||''):inN(p+'.'+c[0],c[3]||1,c[4]||''))+'</td>'}).join('')+'<td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
+  var h='<table><thead><tr>'+cols.map(function(c,j){return '<th'+(c[2]==='t'||c[2]==='sel'?' style="text-align:left"':'')+'>'+c[1]+'</th>'}).join('')+'<th>Costo del mes</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr>'+cols.map(function(c){return '<td'+(c[2]==='sel'?' style="text-align:left"':'')+'>'+(c[2]==='sel'?inSel(p+'.'+c[0],c[3]):c[2]==='t'?inT(p+'.'+c[0],c[4]||'w',c[3]||''):inN(p+'.'+c[0],c[3]||1,c[4]||''))+'</td>'}).join('')+'<td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
   if(!rows.length)h+='<tr><td colspan="'+(cols.length+2)+'" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
   return h+'</tbody></table>';
 }
@@ -1185,7 +1186,7 @@ function renderInputs(){
     h+='<details class="inpProc" open><summary><b>'+pp[1]+'</b> <span class="pill" data-ic="ptot|'+id+'"></span></summary>';
     if(id==='alm'){
       h+='<div class="fgrid"><div class="field"><label>Proveedor de las posiciones</label>'+inT('almac.prov','w','Ej.: ID Logistics')+'</div></div>';
-      h+='<h3>Posiciones contratadas por temperatura</h3><div class="scroll">'+simpleTable('almac.pos',INP.almac.pos,[['temp','Temperatura','t'],['tipo','Unidad (posiciones o m²)','t'],['cant','Cantidad (capacidad)','n',10],['costo','Costo por posición o m² por mes','n',10]])+'</div><div class="btns">'+addB('almac.pos','Agregar posición')+'</div>';
+      h+='<h3>Posiciones contratadas por temperatura</h3><div class="scroll">'+simpleTable('almac.pos',INP.almac.pos,[['temp','Temperatura','t'],['tipo','Unidad','sel',['posiciones','m²']],['cant','Cantidad (capacidad)','n',10],['costo','Costo mensual por unidad','n',10]])+'</div><div class="btns">'+addB('almac.pos','Agregar posición')+'</div>';
     }
     h+='<h3>Personal</h3><div class="scroll">'+capTable(b+'.roles',pr.roles,'rol','Rol')+'</div><div class="btns">'+addB(b+'.roles','Agregar rol')+'</div>';
     h+='<h3>Máquinas</h3><div class="scroll">'+capTable(b+'.maq',pr.maq,'tipo','Tipo de máquina')+'</div><div class="btns">'+addB(b+'.maq','Agregar máquina')+'</div>';
