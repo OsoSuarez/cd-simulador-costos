@@ -115,7 +115,7 @@ th.proj{color:var(--accent)}
 .flow .fl.out{border-color:var(--accent);background:var(--accent-soft)}
 .flow .op{align-self:center;font-family:var(--f-head);font-size:20px;color:var(--muted)}
 td input.w{width:120px;text-align:left}
-#inpRoot td input.w{width:230px}#inpRoot td input[type=number]{width:118px}#inpRoot td input.s{width:72px}
+#inpRoot td input.w{width:230px}#inpRoot td input.wl{width:420px;text-align:left}#inpRoot td input[type=number]{width:118px}#inpRoot td input.s{width:72px}
 #inpRoot details.inpProc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}#inpRoot details.inpProc summary{cursor:pointer;font-size:15px;display:flex;gap:10px;align-items:center}
 #inpRoot h3{margin-top:14px}
 #inpRoot select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink);width:100%}#inpRoot td select{width:auto}
@@ -1150,8 +1150,8 @@ function capTable(path,rows,nameKey,nameLbl){
   return h+'</tbody></table>';
 }
 function simpleTable(path,rows,cols){
-  var h='<table><thead><tr>'+cols.map(function(c,j){return '<th'+(j===0?' style="text-align:left"':'')+'>'+c[1]+'</th>'}).join('')+'<th>Costo del mes</th><th></th></tr></thead><tbody>';
-  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr>'+cols.map(function(c){return '<td>'+(c[2]==='t'?inT(p+'.'+c[0]):inN(p+'.'+c[0],c[3]||1,c[4]||''))+'</td>'}).join('')+'<td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
+  var h='<table><thead><tr>'+cols.map(function(c,j){return '<th'+(c[2]==='t'?' style="text-align:left"':'')+'>'+c[1]+'</th>'}).join('')+'<th>Costo del mes</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(r,i){var p=path+'.'+i;h+='<tr>'+cols.map(function(c){return '<td>'+(c[2]==='t'?inT(p+'.'+c[0],c[4]||'w',c[3]||''):inN(p+'.'+c[0],c[3]||1,c[4]||''))+'</td>'}).join('')+'<td data-ic="tot|'+p+'"></td><td>'+delB(path,i)+'</td></tr>'});
   if(!rows.length)h+='<tr><td colspan="'+(cols.length+2)+'" style="text-align:left" class="muted">Sin filas cargadas.</td></tr>';
   return h+'</tbody></table>';
 }
@@ -1172,7 +1172,7 @@ function renderInputs(){
     '<div class="field"><label>Luz (mensual)</label>'+inN(g+'.luz',1000)+'</div>'+
     '<div class="field"><label>Internet (mensual)</label>'+inN(g+'.internet',1000)+'</div>'+
     '<div class="field"><label>Horas extra y adicionales (% sobre personal)</label>'+inN(g+'.hheePct',0.5)+'</div></div>';
-  h+='<h3>Management</h3><div class="scroll">'+simpleTable(g+'.mgmt',INP.general.mgmt,[['rol','Rol','t'],['cant','Cantidad','n',1,'s'],['costo','Costo por rol para la compañía','n',1000]])+'</div><div class="btns">'+addB(g+'.mgmt','Agregar rol')+'</div>';
+  h+='<h3>Management</h3><p class="note" style="margin:0 0 6px">Cada país detalla qué puestos incluye su management (gerente, jefes, supervisores, analistas, etc.), así los costos se comparan entre países con el mismo alcance.</p><div class="scroll">'+simpleTable(g+'.mgmt',INP.general.mgmt,[['rol','Rol','t'],['incluye','Qué incluye (puestos)','t','Ej.: gerente de operaciones, 2 supervisores de turno, jefe de inventarios','wl'],['cant','Cantidad','n',1,'s'],['costo','Costo por rol para la compañía','n',1000]])+'</div><div class="btns">'+addB(g+'.mgmt','Agregar rol')+'</div>';
   h+='<h3>Roles generales (sin proceso)</h3><div class="scroll">'+capTable(g+'.roles',INP.general.roles,'rol','Rol')+'</div><div class="btns">'+addB(g+'.roles','Agregar rol')+'</div>';
   // Procesos
   INP_PROC.forEach(function(pp){
@@ -1247,7 +1247,7 @@ function bindInputs(){
   root.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onEdit(e,false)});
   root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-inpadd')){var p=b.getAttribute('data-inpadd'),arr=inpGet(p),last=p.split('.').pop(),row;
-      if(last==='roles')row={rol:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
+      if(last==='roles')row={rol:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',incluye:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
       arr.push(row);inpSave();renderInputs();return}
     if(b.hasAttribute('data-inpdel')){var q=b.getAttribute('data-inpdel').split('|');inpGet(q[0]).splice(+q[1],1);inpSave();renderInputs();return}
     if(b.id==='inp_reset'){if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: se pierde lo cargado';return}INP=CTRY().cal?inpFromModel():inpBlank();inpSave();renderInputs();toast('Inputs restablecidos')}
