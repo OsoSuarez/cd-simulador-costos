@@ -11,26 +11,26 @@
 /* Layout: panel de supuestos fijo a la izquierda, resultados por proceso a la derecha.
    Tokens: neutros fríos + un acento verde-azulado; 12 colores categóricos para los procesos. */
 :root{
-  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eef1f4; --ink:#13202b; --muted:#5a6b79; --line:#dbe1e7;
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eef1f4; --ink:#101b24; --muted:#475866; --line:#dbe1e7;
   --accent:#0b7a75; --c2:#d2692f; --accent-ink:#ffffff; --accent-soft:#d9efed;
   --good:#1a7f45; --bad:#b4372b; --warn:#9a6a00; --input:#fffdf2; --input-line:#e2d79a;
   --f-head:'Space Grotesk','Inter',system-ui,sans-serif; --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#e6edf3; --muted:#93a5b4; --line:#2b3a47;
+  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#eef3f7; --muted:#b2c1cd; --line:#2b3a47;
   --accent:#3cc2b9; --c2:#f0935f; --accent-ink:#06211f; --accent-soft:#16403e;
   --good:#52c27f; --bad:#ef7d70; --warn:#e0b04a; --input:#2a2a1c; --input-line:#5a5226; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#e6edf3; --muted:#93a5b4; --line:#2b3a47;
+  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#eef3f7; --muted:#b2c1cd; --line:#2b3a47;
   --accent:#3cc2b9; --c2:#f0935f; --accent-ink:#06211f; --accent-soft:#16403e;
   --good:#52c27f; --bad:#ef7d70; --warn:#e0b04a; --input:#2a2a1c; --input-line:#5a5226; color-scheme:dark;}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
 h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
-h2{font-size:16px;font-weight:600}
-h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+h2{font-size:18px;font-weight:600}
+h3{font-size:13.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .wrap{max-width:1500px;margin:0 auto}
 header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
 header.top p{margin:0;color:var(--muted);max-width:70ch}
@@ -39,11 +39,11 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 aside.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:980px){aside.panel{position:static;max-height:none}}
 .field{display:grid;gap:4px;margin-bottom:12px}
-.field label{font-size:12px;color:var(--muted);font-weight:500}
-.field .hint{font-size:11px;color:var(--muted)}
+.field label{font-size:13px;color:var(--muted);font-weight:500}
+.field .hint{font-size:12.5px;color:var(--muted)}
 .grp{margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .grp:first-of-type{border-top:0;margin-top:0;padding-top:0}
-input[type=number],input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;padding:6px 8px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink)}
+input[type=number],input[type=text]{width:100%;font:inherit;font-variant-numeric:tabular-nums;padding:7px 9px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink)}
 input[type=number]:focus,button:focus-visible,input[type=range]:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -56,29 +56,30 @@ button:hover{filter:brightness(.97)}
 main{min-width:0;display:grid;gap:16px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
-.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--f-head);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi .d{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.kpi .d{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .up{color:var(--bad)} .down{color:var(--good)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
 .card>h2{margin-bottom:4px}
-.card .sub{color:var(--muted);font-size:12px;margin:0 0 12px;max-width:90ch}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 12px;max-width:90ch}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;background:var(--bg);padding-top:4px}
 .tabpane.rsm{display:grid;gap:16px}
 .tabpane.rsm[hidden]{display:none}
-.tabs button{flex:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted)}
+.tabs button{flex:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--muted);font-size:15px}
 .tabs button[data-tab=pais]{color:var(--accent);border-right:1px solid var(--line);margin-right:4px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 .tabpane[hidden]{display:none}
 .scroll{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
 th:first-child,td:first-child{text-align:left}
 td.name{white-space:normal;min-width:180px}
 tr.tot td{font-weight:600;border-top:2px solid var(--line);background:var(--surface2)}
 td input{width:92px;padding:4px 6px;text-align:right}
-td input.s{width:64px}
+td input.s{width:76px}
+.field select{font:inherit;padding:7px 9px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink);width:100%}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .bar{position:relative;height:16px;min-width:160px;background:var(--surface2);border-radius:4px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
@@ -86,9 +87,9 @@ td input.s{width:64px}
 .bar i.s{height:8px;top:4px}
 .stack{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:4px 0 10px}
 .stack div{min-width:2px;display:grid;place-items:center;font-size:11px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;background:var(--surface2);color:var(--muted)}
-.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--surface2);color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
 .warn{color:var(--warn)}
 details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 summary{cursor:pointer;font-weight:600}
@@ -125,7 +126,9 @@ td input.w{width:120px;text-align:left}
 td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink)}
 .layout.nopanel{grid-template-columns:minmax(0,1fr)}
 .layout.nopanel aside.panel{display:none}
-.pillbtn{border:0;cursor:pointer;font:inherit;font-size:11px}
+.pillbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px}
+.themes{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.themes button{border:0;border-radius:0;background:var(--surface);padding:6px 12px;font-size:13px;color:var(--muted)}.themes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.topr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pillbtn:hover{filter:brightness(.94)}
 .ctry{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0 18px}
 .ctry button{text-align:left;display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;color:var(--ink);font:inherit;min-width:0}
@@ -151,7 +154,8 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
       <h1>Simulador de costos del CD</h1>
       <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas amarillas se pueden editar.</p>
     </div>
-    <button class="pill pillbtn" id="basepill" type="button" title="Cambiar de país"></button>
+    <div class="topr"><button class="pill pillbtn" id="basepill" type="button" title="Cambiar de país"></button>
+    <div class="themes" role="group" aria-label="Tema"><button type="button" data-theme-set="light">Claro</button><button type="button" data-theme-set="dark">Oscuro</button><button type="button" data-theme-set="">Sistema</button></div></div>
   </header>
 
   <div class="layout nopanel" id="layoutRoot">
@@ -279,7 +283,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
 
         <div class="tabpane" data-tab="capacidad" hidden>
           <h2 style="margin-top:14px">Capacidad y utilización</h2>
-          <p class="sub">Para cada rol y máquina que depende del volumen: cuánto trabajo por día cae en el mes simulado, cuánto puede hacer cada persona o equipo, cuántos hacen falta y qué tan ocupados quedan después de redondear. La capacidad base sale de noviembre: volumen por día dividido por la dotación de la planilla. Se edita en las solapas Personal y Equipos y almacenaje.</p>
+          <p class="sub">Para cada rol y máquina que depende del volumen: cuánto trabajo por día cae en el mes simulado, cuánto puede hacer cada persona o equipo, cuántos hacen falta y qué tan ocupados quedan después de redondear. La capacidad base sale de noviembre: volumen por día dividido por la dotación de la planilla. Se edita en la solapa Inputs.</p>
           <div class="flow" id="capFlow"></div>
           <div class="scroll"><table id="capTable"></table></div>
           <p class="note">Utilización = trabajo por día ÷ (cantidad asignada × capacidad). Con 100 % no hay holgura. Los administrativos y el equipo de inventarios no tienen capacidad por volumen y se dimensionan con su elasticidad.</p>
@@ -377,7 +381,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
         </div>
 
         <div class="tabpane" data-tab="otros" hidden>
-          <h2 style="margin-top:14px">Transporte, aduana, tecnología y otros</h2>
+          <h2 style="margin-top:14px">Transporte a tiendas</h2>
           <p class="sub">Monto base de noviembre (Resumen, desglose por razón social y Control financiero). La elasticidad indica qué parte del costo se mueve con el volumen: 0 es fijo, 1 es totalmente variable.</p>
           <div class="scroll"><table id="tOtros"></table></div>
           <h3 style="margin-top:20px">Viajes adicionales de distribución (tarifario noviembre)</h3>
@@ -682,7 +686,7 @@ function zerosTR(){return TRIPS.map(function(){return [0,0]})}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function persist(){if(!CS_ON)return;lsSet(LSK+CUR_ID,JSON.stringify({P:P,L:L,TR:TR}));lsSet(LSK+'country',CUR_ID)}
-function loadSaved(id){var raw=lsGet(LSK+id);if(!raw)return null;try{var o=JSON.parse(raw);if(o&&o.P&&o.L&&o.TR&&o.L.length===CT[id].def.length&&o.TR.length===TRIPS.length&&o.P.sim)return o}catch(e){}return null}
+function loadSaved(id){var raw=lsGet(LSK+id);if(!raw)return null;try{var o=JSON.parse(raw);if(o&&o.P&&o.L&&o.TR&&o.L.length>=CT[id].def.length&&o.TR.length===TRIPS.length&&o.P.sim)return o}catch(e){}return null}
 function initCtx(){
   CT.AR={def:clone(DEF),p0:clone(P0),trips:clone(TRIPS),K:K,base:BASE,cal:true,cur:'ARS'};
   COUNTRIES.forEach(function(c){
@@ -705,7 +709,7 @@ function activateCountry(id,first){
   CS[id]={P:P,L:L,TR:TR};CS_ON=true;
   Array.prototype.forEach.call(document.querySelectorAll('.curc'),function(n){n.textContent=CURC});
   $('p_useIdx').disabled=!c.cal;
-  INP=null;inpLoad();
+  INP=null;inpLoad();if(lsGet(INP_K+id)){L=modelFromInputs();CS[id].L=L}
   var vn=$('volNote');vn.hidden=!!c.cal;vn.textContent=c.cal?'':'Para '+CTRY().n+' el volumen arranca con el plan de Argentina como referencia. Reemplazá órdenes, basket size, unidades por línea y tiendas con el plan del país (file financiero), y cargá las aperturas abajo.';
   buildTables();syncParams();
   if(!first)render();
@@ -733,13 +737,13 @@ function renderCountries(){
   if(c.cal){
     info+='<p class="sub" style="margin:8px 0 12px">Calibrado con tu planilla de noviembre 2026 (Resumen de gastos, Control financiero BAU y Evolución CD). Incluye aumentos por índices, plan de órdenes por tienda y capacidades.</p>';
   }else{
-    info+='<p class="sub" style="margin:8px 0 6px">Plantilla de '+c.n+' en '+c.cur+'. Tiene la misma estructura por proceso que Argentina. El volumen, la dotación y las capacidades parten de los de Argentina como referencia, y los costos están en cero.</p><div class="bar2"><i style="width:'+(pct*100)+'%"></i></div><span class="cm">'+m.f+' de '+m.n+' líneas con costo cargado</span><ol class="steps"><li>Cargá la moneda y el tipo de cambio en el panel de la solapa Simulación.</li><li>Completá el costo por rol en la solapa Personal.</li><li>Cargá máquinas y posiciones en Equipos y almacenaje.</li><li>Completá transporte, aduana, tecnología y otros en Transporte y otros.</li><li>Reemplazá el volumen y la dotación de referencia por los de '+c.n+'.</li></ol>';
+    info+='<p class="sub" style="margin:8px 0 6px">Plantilla de '+c.n+' en '+c.cur+'. Tiene la misma estructura por proceso que Argentina. El volumen, la dotación y las capacidades parten de los de Argentina como referencia, y los costos están en cero.</p><div class="bar2"><i style="width:'+(pct*100)+'%"></i></div><span class="cm">'+m.f+' de '+m.n+' líneas con costo cargado</span><ol class="steps"><li>En Inputs, cargá días, management, personal, máquinas, posiciones, licencias y suministros de cada proceso, con costos en '+c.cur+'.</li><li>En Volumen, reemplazá órdenes, basket size, unidades por línea y tiendas con el plan del país.</li><li>En el panel de Simulación, cargá el tipo de cambio, el budget y el net revenue.</li><li>En Transporte, cargá el costo de distribución a tiendas.</li></ol>';
   }
   info+='<div class="btns"><button class="primary" type="button" data-go="inputs">Continuar con '+c.n+'</button></div></div>';
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['pais','← Países'],['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['capacidad','Capacidad'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['personal','Personal'],['equipos','Equipos y almacenaje'],['otros','Transporte y otros'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['pais','← Países'],['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['otros','Transporte'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['asig','Asignación'],['sens','Sensibilidad']];
 function buildTabs(){
   var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
@@ -779,7 +783,7 @@ function buildTables(){
   h+='</tbody>';$('tAlm').innerHTML=h;
   // Otros
   h='<thead><tr><th>Concepto</th><th>Grupo</th><th>Monto mensual base</th><th>Elasticidad</th><th>Se mueve con</th><th>Base (M)</th><th>Escenario (M)</th></tr></thead><tbody>';
-  L.forEach(function(l){if(l.t==='amt'){
+  L.forEach(function(l){if(l.t==='amt'&&l.g==='Distribución'){
     var drv=l.imp?'Δ importaciones':(l.hc?'Dotación total':(l.tr?'Volumen + transporte':(l.g==='Inversiones'?'Fijo':'Volumen')));
     var el=(l.imp||l.hc||l.g==='Inversiones')?'—':num(l.id,'e',l.e,'s',0.05);
     h+='<tr><td class="name">'+l.n+'</td><td style="text-align:left">'+l.g+'</td><td>'+num(l.id,'amount',l.amount,'',10000)+'</td><td>'+el+'</td><td style="text-align:left">'+drv+'</td><td data-b="'+l.id+'"></td><td data-c="'+l.id+'"></td></tr>';
@@ -1116,20 +1120,21 @@ function domProc(al){var b=null,bv=-1,k;for(k in al){if(al[k]>bv&&INP_PMAP[k]){b
 function inpFromModel(){
   var o=inpBlank(),d=P0.days;o.general.diasLab=d;o.general.hheePct=+(P0.hheePct*100).toFixed(2);
   DEF.forEach(function(l){
-    if(l.t==='mgmt'){o.general.mgmt.push({rol:l.n,cant:1,costo:Math.round(l.monthly*K)});return}
-    if(l.t==='rol'){var pr=domProc(l.alloc),hb=BASE.heads[l.id]!=null?BASE.heads[l.id]:l.heads,row={rol:l.n,cant:+(+hb).toFixed(2),costo:Math.round(l.daily*d*K),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''};
+    if(l.t==='mgmt'){o.general.mgmt.push({src:l.id,rol:l.n,incluye:'',cant:1,costo:Math.round(l.monthly*K)});return}
+    if(l.t==='rol'){var pr=domProc(l.alloc),hb=BASE.heads[l.id]!=null?BASE.heads[l.id]:l.heads,row={src:l.id,rol:l.n,cant:+(+hb).toFixed(2),costo:Math.round(l.daily*d*K),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''};
       if(pr)o.proc[pr].roles.push(row);else o.general.roles.push(row);return}
-    if(l.t==='maq'){var pm=domProc(l.alloc)||'alm';o.proc[pm].maq.push({tipo:l.n,cant:BASE.heads[l.id]!=null?+(+BASE.heads[l.id]).toFixed(2):l.qty,costo:Math.round(l.unit),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''});return}
+    if(l.t==='maq'){var pm=domProc(l.alloc)||'alm';o.proc[pm].maq.push({src:l.id,tipo:l.n,cant:BASE.heads[l.id]!=null?+(+BASE.heads[l.id]).toFixed(2):l.qty,costo:Math.round(l.unit),prod:l.cap?+l.cap.toFixed(1):0,drv:l.drv||''});return}
     if(l.t==='alm'){var t=/congel/i.test(l.n)?2:(/refrig/i.test(l.n)?1:0),ps=o.almac.pos[t];var c=ps.cant*ps.costo+l.qty*l.rate*30;ps.cant+=l.qty;ps.costo=ps.cant?Math.round(c/ps.cant):0;return}
     if(l.t==='amt'){
       if(l.g==='Distribución')return;
-      if(/Planexware|Copernico|Dispatchtrack/.test(l.g)){o.general.lic.push({lic:l.n,cant:1,costo:l.amount});return}
-      if(l.g==='Gastos operativos'){o.general.ops.push({item:l.n,monto:l.amount});return}
-      if(l.g==='Inversiones'){o.general.inv.push({item:l.n,monto:l.amount});return}
-      if(/Brisol|Marken/.test(l.n)){o.sum.push({item:l.n,cant:1,precio:l.amount});return}
-      o.general.otros.push({item:l.n,monto:l.amount});
+      if(/Planexware|Copernico|Dispatchtrack/.test(l.g)){o.general.lic.push({src:l.id,lic:l.n,cant:1,costo:l.amount});return}
+      if(l.g==='Gastos operativos'){o.general.ops.push({src:l.id,item:l.n,monto:l.amount});return}
+      if(l.g==='Inversiones'){o.general.inv.push({src:l.id,item:l.n,monto:l.amount});return}
+      if(/Brisol|Marken/.test(l.n)){o.sum.push({src:l.id,item:l.n,cant:1,precio:l.amount});return}
+      o.general.otros.push({src:l.id,item:l.n,monto:l.amount});
     }
   });
+  o.almac.pos[0].src='pos0';o.almac.pos[1].src='pos1';o.almac.pos[2].src='pos2';
   o.almac.prov='ID Logistics';
   return o;
 }
@@ -1228,7 +1233,7 @@ function updateInputs(){
     ['Personal (incl. management y HHEE)',M(T.pers+T.mgmt+T.hhee)+' M',T.total?pc((T.pers+T.mgmt+T.hhee)/T.total,0)+' del total':'—'],
     ['Costo por unidad',V.units?'$ '+nf2.format(T.total/V.units):'—',f0(V.units)+' unidades en '+lbl(P.month)],
     ['Costo por línea',V.lines?'$ '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
-    [cal?'Modelo calibrado (sin distribución)':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Diferencia '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M':'cargadas en Inputs']];
+    [cal?'Simulación sin distribución':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Diferencia '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M':'cargadas en Inputs']];
   $('inpKpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
   var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>Capacidad personas / día (rol más justo)</th><th>Capacidad equipos / día (equipo más justo)</th><th>Demanda / día</th><th>Cuello de botella</th></tr></thead><tbody>';
   INP_PROC.forEach(function(pp){var b=T.byProc[pp[0]],pr=INP.proc[pp[0]],cp=capOf(pr.roles),cm=capOf(pr.maq),drv=cp.drv||cm.drv,dem=drv?demandPerDay(drv):0;
@@ -1238,19 +1243,66 @@ function updateInputs(){
   h+='<tr class="tot"><td style="text-align:left">Total (M '+CURC+')</td><td>'+M(T.pers)+'</td><td>'+M(T.maq)+'</td><td>'+M(T.lic)+'</td><td>'+M(T.alm)+'</td><td>'+M(T.total)+'</td><td colspan="4"></td></tr></tbody>';
   $('inpSum').innerHTML=h;
 }
+
+/* Inputs -> modelo: lo que cambia en Inputs se vuelca a las líneas que usa la simulación */
+function tempOf(n){return /congel/i.test(n)?2:(/refrig/i.test(n)?1:0)}
+function modelFromInputs(){
+  var def=CT[CUR_ID].def,ref=CTRY().cal?inpFromModel():inpBlank(),cur={},nl=clone(def),byId={},used={},k=K||1,D=P0.days||25,g=INP.general,rg=ref.general,uid=0;
+  L.forEach(function(l){cur[l.id]=l});
+  nl.forEach(function(l){if(cur[l.id]&&cur[l.id].alloc)l.alloc=clone(cur[l.id].alloc);byId[l.id]=l});
+  function diff(a,b){a=+a||0;b=+b||0;return Math.abs(a-b)>Math.max(1e-6,Math.abs(b)*0.005)}
+  function rfind(list,src){for(var i=0;i<(list||[]).length;i++)if(list[i].src===src)return list[i];return {}}
+  function push(o){o.id='u_'+(uid++);o.f=FAMOF(o);nl.push(o)}
+  var refRoles=rg.roles.slice(),refMaq=[],refLic=rg.lic.slice();
+  INP_PROC.forEach(function(pp){refRoles=refRoles.concat(ref.proc[pp[0]].roles);refMaq=refMaq.concat(ref.proc[pp[0]].maq);refLic=refLic.concat(ref.proc[pp[0]].lic)});
+  function roles(rows,proc){(rows||[]).forEach(function(r){
+    if(r.src&&byId[r.src]){var l=byId[r.src],rr=rfind(refRoles,r.src);used[r.src]=1;
+      if(diff(r.costo,rr.costo))l.daily=(+r.costo||0)/(D*k);
+      if(diff(r.cant,rr.cant))l.heads=+r.cant||0;
+      if(diff(r.prod,rr.prod)||(r.drv||'')!==(rr.drv||'')){l.cap=+r.prod||0;if(r.drv)l.drv=r.drv;else delete l.drv}
+    }else{var a={};a[proc||'adm']=1;var o={t:'rol',g:'Personal',n:r.rol||'Rol nuevo',heads:+r.cant||0,daily:(+r.costo||0)/(D*k),e:1,prod:0,alloc:a,cap:+r.prod||0};if(r.drv)o.drv=r.drv;push(o)}})}
+  function maqs(rows,proc){(rows||[]).forEach(function(r){
+    if(r.src&&byId[r.src]){var l=byId[r.src],rr=rfind(refMaq,r.src);used[r.src]=1;
+      if(diff(r.costo,rr.costo))l.unit=+r.costo||0;
+      if(diff(r.cant,rr.cant))l.qty=+r.cant||0;
+      if(diff(r.prod,rr.prod)||(r.drv||'')!==(rr.drv||'')){l.cap=+r.prod||0;if(r.drv)l.drv=r.drv;else delete l.drv}
+    }else{var a={};a[proc]=1;var o={t:'maq',g:'Maquinarias',n:r.tipo||'Máquina nueva',qty:+r.cant||0,unit:+r.costo||0,e:1,alloc:a,cap:+r.prod||0};if(r.drv)o.drv=r.drv;push(o)}})}
+  function amts(rows,refRows,grp,alloc,val){(rows||[]).forEach(function(r){var v=val(r);
+    if(r.src&&byId[r.src]){used[r.src]=1;if(diff(v,val(rfind(refRows,r.src))))byId[r.src].amount=v}
+    else if(v)push({t:'amt',g:grp,n:r.item||r.lic||'Concepto nuevo',amount:v,e:0,alloc:clone(alloc)})})}
+  function vM(r){return +r.monto||0}function vL(r){return (+r.cant||0)*(+r.costo||0)}function vS(r){return (+r.cant||0)*(+r.precio||0)}
+  roles(g.roles,'adm');
+  INP_PROC.forEach(function(pp){var pr=INP.proc[pp[0]];roles(pr.roles,pp[0]);maqs(pr.maq,pp[0]);amts(pr.lic,refLic,'Gastos operativos',(function(){var a={};a[pp[0]]=1;return a})(),vL)});
+  (g.mgmt||[]).forEach(function(r){var v=(+r.cant||0)*(+r.costo||0);if(r.src&&byId[r.src]){used[r.src]=1;var rr=rfind(rg.mgmt,r.src);if(diff(v,(+rr.cant||0)*(+rr.costo||0)))byId[r.src].monthly=v/k}else if(v)push({t:'mgmt',g:'Personal',n:r.rol||'Management',monthly:v/k,alloc:{adm:1}})});
+  amts(g.lic,refLic,'Gastos operativos',{tec:1},vL);amts(g.ops,rg.ops,'Gastos operativos',{sop:1},vM);amts(g.inv,rg.inv,'Inversiones',{sop:1},vM);amts(g.otros,rg.otros,'Gastos operativos',{sop:1},vM);amts(INP.sum,ref.sum,'Insumos & Seguros',{des:1},vS);
+  // posiciones
+  INP.almac.pos.forEach(function(r,i){
+    if(r.src&&/^pos\d$/.test(r.src)){var t=+r.src.slice(3),rr=ref.almac.pos[t];if(!diff(r.cant,rr.cant)&&!diff(r.costo,rr.costo))return;
+      nl.forEach(function(l){if(l.t==='alm'&&tempOf(l.n)===t){if(rr.cant)l.qty=l.qty*(+r.cant||0)/rr.cant;l.rate=(+r.costo||0)/30}})}
+    else if((+r.cant||0)*(+r.costo||0))push({t:'alm',g:'Almacenamiento',n:'Posiciones '+(r.temp||''),qty:+r.cant||0,rate:(+r.costo||0)/30,alloc:{alm:1}})});
+  // filas de la precarga que se quitaron en Inputs
+  function srcs(o){var a=[];(function w(x){if(Array.isArray(x))x.forEach(w);else if(x&&typeof x==='object'){if(x.src&&!/^pos/.test(x.src))a.push(x.src);for(var k2 in x)if(typeof x[k2]==='object')w(x[k2])}})(o);return a}
+  srcs(ref).forEach(function(id){if(used[id]||!byId[id])return;var l=byId[id];if(l.t==='rol')l.daily=0;else if(l.t==='maq')l.unit=0;else if(l.t==='mgmt')l.monthly=0;else if(l.t==='amt')l.amount=0});
+  var serv=(+g.agua||0)+(+g.luz||0)+(+g.internet||0);if(serv)push({t:'amt',g:'Gastos operativos',n:'Servicios públicos',amount:serv,e:0,alloc:{sop:1}});
+  var fee=inpTotals().fee;if(fee)push({t:'amt',g:'Gastos operativos',n:'Fee del operador',amount:fee,e:0,alloc:{sop:1}});
+  if(diff(g.hheePct,rg.hheePct))P.hheePct=(+g.hheePct||0)/100;
+  if(diff(g.diasLab,rg.diasLab))P.days=+g.diasLab||P.days;
+  return nl;
+}
+function applyInputs(){if(!INP)return;L=modelFromInputs();CS[CUR_ID]={P:P,L:L,TR:TR};buildTables();syncParams()}
 function capOf(rows){var o={cap:0,drv:''},cnt={};(rows||[]).forEach(function(r){if(!r.drv||!r.prod)return;var cc=(+r.cant||0)*(+r.prod||0);cnt[r.drv]=cnt[r.drv]==null?cc:Math.min(cnt[r.drv],cc)});var best=null;for(var k in cnt)if(best==null||k==='lines'||(best!=='lines'&&cnt[k]>cnt[best]))best=k;if(best){o.cap=cnt[best];o.drv=best}return o}
 function countHeads(){var n=0;INP.general.roles.concat(INP.general.mgmt).forEach(function(r){n+=+r.cant||0});INP_PROC.forEach(function(pp){INP.proc[pp[0]].roles.forEach(function(r){n+=+r.cant||0})});return n}
 function bindInputs(){
   var root=$('inpRoot');
-  function onEdit(e,full){var t=e.target,p=t.getAttribute&&t.getAttribute('data-inp');if(!p)return;var v=t.type==='number'?(t.value===''?0:parseFloat(t.value)):t.value;if(t.type==='number'&&isNaN(v))return;inpSet(p,v);inpSave();if(full)renderInputs();else updateInputs()}
+  function onEdit(e,full){var t=e.target,p=t.getAttribute&&t.getAttribute('data-inp');if(!p)return;var v=t.type==='number'?(t.value===''?0:parseFloat(t.value)):t.value;if(t.type==='number'&&isNaN(v))return;inpSet(p,v);inpSave();applyInputs();render();if(full)renderInputs()}
   root.addEventListener('input',function(e){if(e.target.tagName==='INPUT')onEdit(e,false)});
   root.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onEdit(e,false)});
   root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-inpadd')){var p=b.getAttribute('data-inpadd'),arr=inpGet(p),last=p.split('.').pop(),row;
       if(last==='roles')row={rol:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',incluye:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
-      arr.push(row);inpSave();renderInputs();return}
-    if(b.hasAttribute('data-inpdel')){var q=b.getAttribute('data-inpdel').split('|');inpGet(q[0]).splice(+q[1],1);inpSave();renderInputs();return}
-    if(b.id==='inp_reset'){if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: se pierde lo cargado';return}INP=CTRY().cal?inpFromModel():inpBlank();inpSave();renderInputs();toast('Inputs restablecidos')}
+      arr.push(row);inpSave();applyInputs();render();renderInputs();return}
+    if(b.hasAttribute('data-inpdel')){var q=b.getAttribute('data-inpdel').split('|');inpGet(q[0]).splice(+q[1],1);inpSave();applyInputs();render();renderInputs();return}
+    if(b.id==='inp_reset'){if(!b.hasAttribute('data-armed')){b.setAttribute('data-armed','1');b.textContent='Confirmar: se pierde lo cargado';return}INP=CTRY().cal?inpFromModel():inpBlank();inpSave();applyInputs();render();renderInputs();toast('Inputs restablecidos')}
   });
 }
 
@@ -1372,6 +1424,8 @@ function copySummary(){
   try{navigator.clipboard.writeText(txt).then(function(){toast('Resumen copiado, pegalo en Sheets')},fallback)}catch(e){fallback()}
 }
 
+(function(){function setT(t){if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-theme-set')===t)});lsSet('cdsim.theme',t)}
+  setT(lsGet('cdsim.theme')||'');Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.addEventListener('click',function(){setT(b.getAttribute('data-theme-set'))})})})();
 buildTabs();initCtx();var startId=lsGet(LSK+'country');if(!CT[startId])startId='AR';activateCountry(startId,true);bind();render();showTab('pais');
 try{fetch('data/indices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j||!j.indices)return;Object.keys(j.indices).forEach(function(k){var r=j.indices[k],o={};OBF.forEach(function(f){if(hasv(r[f]))o[f]=+r[f]});OB_IDX[k]=Object.assign({},OB_IDX[k]||{},o)});
