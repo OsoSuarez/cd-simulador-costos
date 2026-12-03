@@ -27,6 +27,8 @@
   --accent:#40d1a7; --c2:#f0935f; --accent-ink:#062019; --accent-soft:#143a31;
   --good:#4fc98d; --bad:#f2735f; --warn:#e9a640; --input:#0f1816; --input-line:#2b3d37; color-scheme:dark;}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+#basepill,#ctryGrid,#ctryInfo{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
@@ -129,6 +131,12 @@ td input.w{width:120px;text-align:left}
 td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--input-line);background:var(--input);color:var(--ink)}
 .layout.nopanel{grid-template-columns:minmax(0,1fr)}
 .layout.nopanel aside.panel{display:none}
+.ctryrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+.ctrybar{display:inline-flex;gap:6px;flex-wrap:wrap}
+.ctrybar button{font-family:var(--f-mono);font-weight:600;font-size:13px;letter-spacing:.04em;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);min-width:46px}
+.ctrybar button:hover{color:var(--ink);border-color:var(--muted)}
+.ctrybar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ctrytxt{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
 .pillbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px}
 .themes{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.themes button{border:0;border-radius:0;background:var(--surface);padding:6px 12px;font-size:13px;color:var(--muted)}.themes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .topr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -197,8 +205,9 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
     <div>
       <h1>Simulador de costos del CD</h1>
       <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas con borde se pueden editar.</p>
+      <div class="ctryrow"><div class="ctrybar" id="ctryBar" role="group" aria-label="País"></div><span class="ctrytxt" id="ctryTop"></span></div>
     </div>
-    <div class="topr"><button class="pill pillbtn" id="basepill" type="button" title="Cambiar de país"></button>
+    <div class="topr"><button class="pill pillbtn" id="basepill" type="button" hidden></button>
     <div class="themes" role="group" aria-label="Tema"><button type="button" data-theme-set="light">Claro</button><button type="button" data-theme-set="dark">Oscuro</button><button type="button" data-theme-set="">Sistema</button></div></div>
   </header>
 
@@ -249,12 +258,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
       <div class="tabs" role="tablist" id="tabs" aria-label="Secciones del simulador"></div>
 
       <div class="tabpane" data-tab="pais">
-        <section class="card">
-          <h2>Elegí el país</h2>
-          <p class="sub">Cada país tiene su propia estructura de costos, volumen y supuestos, y el simulador guarda lo que cargues por separado. Argentina ya tiene los datos de noviembre 2026. Los otros países arrancan como plantilla: la misma estructura por proceso, sin costos, lista para completar.</p>
-          <div class="ctry" id="ctryGrid"></div>
-          <div id="ctryInfo"></div>
-        </section>
+        <section class="card"><h2>Elegí un país para empezar</h2><p class="sub" style="margin-bottom:0">Usá los botones de arriba. Argentina tiene los datos reales de noviembre 2026; Brasil, Chile, Colombia, Perú y México arrancan como plantilla con la misma estructura por proceso, lista para completar. Cada país guarda lo suyo por separado.</p><div class="ctry" id="ctryGrid" hidden></div><div id="ctryInfo" hidden></div></section>
       </div>
 
       <div class="tabpane rsm" data-tab="simulacion" hidden>
@@ -723,7 +727,8 @@ K=PERSONAL_SHEET/rawBase.byGrp['Personal'];
 var BASE=compute(P0,DEF,TRIPS.map(function(){return [0,0]}),K);
 
 /* ---------- Países ---------- */
-var COUNTRIES=[{id:'AR',n:'Argentina',cur:'ARS'},{id:'MX',n:'México',cur:'MXN'},{id:'PE',n:'Perú',cur:'PEN'},{id:'CL',n:'Chile',cur:'CLP'},{id:'BR',n:'Brasil',cur:'BRL'}];
+var COUNTRIES=[{id:'AR',n:'Argentina',cur:'ARS'},{id:'BR',n:'Brasil',cur:'BRL'},{id:'CL',n:'Chile',cur:'CLP'},{id:'CO',n:'Colombia',cur:'COP'},{id:'PE',n:'Perú',cur:'PEN'},{id:'MX',n:'México',cur:'MXN'}];
+var PICKED=false;
 var CT={},CS={},CUR_ID='AR',CURC='ARS',CS_ON=false,LSK='cdsim.v1.';
 function CTRY(){var c=COUNTRIES.filter(function(x){return x.id===CUR_ID})[0];return {id:c.id,n:c.n,cur:c.cur,cal:CT[CUR_ID].cal}}
 function zerosTR(){return TRIPS.map(function(){return [0,0]})}
@@ -768,6 +773,7 @@ function moneyFill(){
   return {n:n,f:f};
 }
 function renderCountries(){
+  $('ctryBar').innerHTML=COUNTRIES.map(function(c){return '<button type="button" data-ctry="'+c.id+'" title="'+c.n+' ('+c.cur+')" aria-pressed="'+(PICKED&&c.id===CUR_ID)+'">'+c.id+'</button>'}).join('');
   var h='';
   COUNTRIES.forEach(function(c){
     var x=calcCountry(c.id),tot=x.r.total,sel=c.id===CUR_ID;
@@ -787,17 +793,17 @@ function renderCountries(){
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['pais','← Países'],['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['otros','Transporte'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['otros','Transporte'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['asig','Asignación'],['sens','Sensibilidad']];
 function buildTabs(){
-  var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'});
+  var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="false">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
   $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showTab(b.getAttribute('data-tab'))});
 }
 function showTab(id){
   Array.prototype.forEach.call($('tabs').children,function(x){x.setAttribute('aria-selected',x.getAttribute('data-tab')===id)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabpane'),function(p){p.hidden=p.getAttribute('data-tab')!==id});
-  $('paneCard').hidden=(id==='pais'||id==='simulacion');if(id==='inputs')renderInputs();
-  $('tabs').hidden=(id==='pais');$('basepill').hidden=(id==='pais');
+  $('paneCard').hidden=(id==='pais');if(id==='inputs')renderInputs();
+  $('tabs').hidden=(id==='pais');
   $('layoutRoot').className='layout'+(id==='pais'||id==='inputs'?' nopanel':'');
   try{window.scrollTo(0,0)}catch(e){}
 }
@@ -862,6 +868,7 @@ function render(){
   var tot=R.total, dT=delta(tot,B.total);
   var usd=tot/P.fx, V=R.vol, VB=B.vol, lines=V.lines;
   var pctRev=usd/(P.netRev*R.vol.units/B.vol.units), pctRev0=B.total/P0.fx/P0.netRev;
+  $('ctryTop').textContent=PICKED?CTRY().n+' · '+(B.total>0?'base nov-26 '+M(B.total)+' M '+CURC+' · TC '+f0(P0.fx):'plantilla sin costos, en '+CURC):'Elegí un país';
   $('basepill').textContent=CTRY().n+' · '+(B.total>0?'base nov-26 '+M(B.total)+' M '+CURC+' · TC '+f0(P0.fx):'plantilla sin costos')+' · cambiar';
   // KPIs
   var dU=delta(tot/V.units,B.total/VB.units), dL=delta(tot/lines,B.total/VB.lines);
@@ -1430,7 +1437,7 @@ function bind(){
   document.addEventListener('change',function(e){var t=e.target;if(t.tagName==='SELECT'&&t.hasAttribute('data-ns')){var q=t.getAttribute('data-ns').split('|');P.sim.ns[+q[0]][q[1]]=t.value;render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.hasAttribute('data-nsdel')){P.sim.ns.splice(+b.getAttribute('data-nsdel'),1);buildNs();render()}});
   document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-ctry')){activateCountry(b.getAttribute('data-ctry'));showTab('inputs')}
+    if(b.hasAttribute('data-ctry')){var wasPicked=PICKED,cur=document.querySelector('#tabs [aria-selected=true]');PICKED=true;activateCountry(b.getAttribute('data-ctry'));showTab(wasPicked&&cur?cur.getAttribute('data-tab'):'inputs')}
     else if(b.hasAttribute('data-go'))showTab(b.getAttribute('data-go'));
     else if(b.id==='basepill')showTab('pais')});
   $('ns_add').addEventListener('click',function(){P.sim.ns.push({n:'Nueva tienda',open:'2027-05',reg:AVG_TIPO,canib:15});buildNs();render()});
