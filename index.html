@@ -6,24 +6,26 @@
 <title>Simulador de Costos CD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Layout: panel de supuestos fijo a la izquierda, resultados por proceso a la derecha.
    Tokens: neutros fríos + un acento verde-azulado; 12 colores categóricos para los procesos. */
 :root{
-  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eef1f4; --ink:#101b24; --muted:#475866; --line:#dbe1e7;
-  --accent:#0b7a75; --c2:#d2692f; --accent-ink:#ffffff; --accent-soft:#d9efed;
-  --good:#1a7f45; --bad:#b4372b; --warn:#9a6a00; --input:#fffdf2; --input-line:#e2d79a;
-  --f-head:'Space Grotesk','Inter',system-ui,sans-serif; --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* Claro */
+  --bg:#f4f7f6; --surface:#ffffff; --surface2:#eef3f1; --ink:#0f1d19; --muted:#51625c; --line:#d8e2de;
+  --accent:#0c8f6c; --c2:#c8632a; --accent-ink:#ffffff; --accent-soft:#dcf1ea;
+  --good:#16834f; --bad:#c23b2c; --warn:#9a6400; --input:#ffffff; --input-line:#c4d3cd;
+  --f-head:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#eef3f7; --muted:#b2c1cd; --line:#2b3a47;
-  --accent:#3cc2b9; --c2:#f0935f; --accent-ink:#06211f; --accent-soft:#16403e;
-  --good:#52c27f; --bad:#ef7d70; --warn:#e0b04a; --input:#2a2a1c; --input-line:#5a5226; color-scheme:dark;}}
+  --bg:#0b1110; --surface:#111a18; --surface2:#16211e; --ink:#e9f0ed; --muted:#97a8a2; --line:#22312d;
+  --accent:#40d1a7; --c2:#f0935f; --accent-ink:#062019; --accent-soft:#143a31;
+  --good:#4fc98d; --bad:#f2735f; --warn:#e9a640; --input:#0f1816; --input-line:#2b3d37; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0f161c; --surface:#17212a; --surface2:#1e2a35; --ink:#eef3f7; --muted:#b2c1cd; --line:#2b3a47;
-  --accent:#3cc2b9; --c2:#f0935f; --accent-ink:#06211f; --accent-soft:#16403e;
-  --good:#52c27f; --bad:#ef7d70; --warn:#e0b04a; --input:#2a2a1c; --input-line:#5a5226; color-scheme:dark;}
+  --bg:#0b1110; --surface:#111a18; --surface2:#16211e; --ink:#e9f0ed; --muted:#97a8a2; --line:#22312d;
+  --accent:#40d1a7; --c2:#f0935f; --accent-ink:#062019; --accent-soft:#143a31;
+  --good:#4fc98d; --bad:#f2735f; --warn:#e9a640; --input:#0f1816; --input-line:#2b3d37; color-scheme:dark;}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -145,6 +147,47 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
 .bar2{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;margin:6px 0 2px}
 .bar2 i{display:block;height:100%;background:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+
+/* ---- Formato estilo Forecast: Plex Sans + Plex Mono, paneles con borde fino, etiquetas mono en mayúsculas ---- */
+body{font-size:15px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600;letter-spacing:0}
+h3,.field label,th,.kpi .l,.grp>h3{font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.07em;font-size:12px;color:var(--muted)}
+.field label{font-size:11px;letter-spacing:.04em}
+th{letter-spacing:.05em}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.kpi .l{letter-spacing:.05em}
+td{font-family:var(--f-mono);font-size:13.5px}
+td:first-child,td.name,td[style*="text-align:left"]{font-family:var(--f-body);font-size:14px}
+th{background:var(--surface2);border-bottom:1px solid var(--line)}
+tr:hover td{background:color-mix(in srgb,var(--surface2) 55%,transparent)}
+tr.tot td{border-top:1px solid var(--ink);background:var(--surface2)}
+input[type=number],input[type=text],select,td select,.field select,#inpRoot select{background:var(--input);border:1px solid var(--input-line);border-radius:7px;color:var(--ink)}
+input[type=number]{font-family:var(--f-mono)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.card,aside.panel,.cc,.flow .fl,#inpRoot details.inpProc{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+#inpRoot details.inpProc{border-left:3px solid var(--accent)}
+.kpis{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.kpi{border:0;border-radius:0;border-left:1px solid var(--line);padding:14px 16px;background:transparent}
+.kpi:first-child{border-left:0}
+.kpi .v{font-family:var(--f-body);font-size:24px;white-space:nowrap;font-weight:700;letter-spacing:-.01em}
+.kpi .d{font-size:12.5px}
+.tabs{background:var(--bg);border-bottom:1px solid var(--line);gap:2px}
+.tabs button{font-family:var(--f-body);font-size:15px;color:var(--muted);padding:10px 12px;border-bottom:2px solid transparent}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.tabs button[data-tab=pais]{color:var(--accent);border-right:1px solid var(--line)}
+.pill,.pillbtn{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:4px 12px;border-radius:99px}
+#basepill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
+button{border-radius:7px;border:1px solid var(--line);background:var(--surface2);font-family:var(--f-body)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.themes{border-radius:99px}.themes button{font-family:var(--f-mono);font-size:12px;padding:5px 12px}
+.card .sub,.note,header.top p{color:var(--muted)}
+.ctry button{border-radius:10px}
+.ctry .cn{font-family:var(--f-body);font-weight:700}
+.ctry .cd{font-family:var(--f-mono)}
+#inpRoot details.inpProc summary{font-family:var(--f-body)}
+.up{color:var(--bad)}.down{color:var(--good)}
 </style>
 
 </head>
@@ -153,7 +196,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
   <header class="top">
     <div>
       <h1>Simulador de costos del CD</h1>
-      <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas amarillas se pueden editar.</p>
+      <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas con borde se pueden editar.</p>
     </div>
     <div class="topr"><button class="pill pillbtn" id="basepill" type="button" title="Cambiar de país"></button>
     <div class="themes" role="group" aria-label="Tema"><button type="button" data-theme-set="light">Claro</button><button type="button" data-theme-set="dark">Oscuro</button><button type="button" data-theme-set="">Sistema</button></div></div>
@@ -245,7 +288,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
           <div class="flow" id="simFlow"></div>
           <div class="charts" id="simCharts"></div>
           <h3>Volumen por mes</h3>
-          <p class="sub">Las celdas amarillas se editan. Nov-26 a mar-27 vienen del plan de órdenes por tienda; abr-27 a jun-27 repiten marzo hasta que cargues otra cosa.</p>
+          <p class="sub">Las celdas con borde se editan. Nov-26 a mar-27 vienen del plan de órdenes por tienda; abr-27 a jun-27 repiten marzo hasta que cargues otra cosa.</p>
           <div class="fgrid" style="margin-top:6px">
             <div class="field"><label for="sim_aovD">Δ % basket size, todos los meses</label><input type="number" id="sim_aovD" data-sg="aovD" step="0.5"></div>
           </div>
@@ -1168,7 +1211,7 @@ function renderInputs(){
   if(!INP)inpLoad();
   var c=CTRY(),g='general',h='';
   h+='<h2 style="margin-top:14px">Inputs de la operación · '+c.n+'</h2>';
-  h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas amarillas con los datos de '+c.n+'.')+'</p>';
+  h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas con los datos de '+c.n+'.')+'</p>';
   h+='<div class="kpis" id="inpKpis" style="margin:10px 0 16px"></div>';
   // General
   h+='<h3>General</h3><div class="fgrid">'+
@@ -1428,7 +1471,7 @@ function copySummary(){
 }
 
 (function(){function setT(t){if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-theme-set')===t)});lsSet('cdsim.theme',t)}
-  setT(lsGet('cdsim.theme')||'');Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.addEventListener('click',function(){setT(b.getAttribute('data-theme-set'))})})})();
+  var tt=lsGet('cdsim.theme');setT(tt==null?'dark':tt);Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.addEventListener('click',function(){setT(b.getAttribute('data-theme-set'))})})})();
 buildTabs();initCtx();var startId=lsGet(LSK+'country');if(!CT[startId])startId='AR';activateCountry(startId,true);bind();render();showTab('pais');
 try{fetch('data/indices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j||!j.indices)return;Object.keys(j.indices).forEach(function(k){var r=j.indices[k],o={};OBF.forEach(function(f){if(hasv(r[f]))o[f]=+r[f]});OB_IDX[k]=Object.assign({},OB_IDX[k]||{},o)});
