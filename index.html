@@ -903,7 +903,7 @@ function render(){
   // Líneas: costos
   Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(td){var id=td.getAttribute('data-c');
     var it=R.items.filter(function(x){return x.l.id===id})[0],bi=B.items.filter(function(x){return x.l.id===id})[0];
-    td.innerHTML='<b>'+M(it.c)+'</b>';var bt=document.querySelector('[data-b="'+id+'"]');if(bt)bt.textContent=M(bi.c);});
+    if(!it){td.textContent='—';return}td.innerHTML='<b>'+M(it.c)+'</b>';var bt=document.querySelector('[data-b="'+id+'"]');if(bt)bt.textContent=bi?M(bi.c):'—';});
   Array.prototype.forEach.call(document.querySelectorAll('[data-b]'),function(td){var id=td.getAttribute('data-b');
     var bi=B.items.filter(function(x){return x.l.id===id})[0];td.textContent=M(bi.c);});
   Array.prototype.forEach.call(document.querySelectorAll('[data-h]'),function(td){var id=td.getAttribute('data-h');td.textContent=nf1.format(R.heads[id]);});
@@ -1183,7 +1183,17 @@ function inpFromModel(){
   o.almac.prov='ID Logistics';
   return o;
 }
-function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;var all=o.general.roles.slice();INP_PROC.forEach(function(pp){all=all.concat(o.proc[pp[0]].roles)});all.forEach(function(r){if(r.tarea==null)r.tarea=TAREA[r.src]||''});return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
+function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;var all=o.general.roles.slice();INP_PROC.forEach(function(pp){all=all.concat(o.proc[pp[0]].roles)});if(CTRY().cal)inpMigrate(o);all.forEach(function(r){if(r.tarea==null)r.tarea=TAREA[r.src]||''});return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
+function inpMigrate(o){
+  var byName={},taken={};DEF.forEach(function(l){byName[l.t+'|'+l.n]=l.id});
+  function fix(rows,t,key){(rows||[]).forEach(function(r){if(r.src)return;var id=byName[t+'|'+r[key]];if(id&&!taken[id]){r.src=id;taken[id]=1}})}
+  function mark(rows){(rows||[]).forEach(function(r){if(r.src)taken[r.src]=1})}
+  var g=o.general;[g.roles,g.mgmt,g.lic,g.ops,g.inv,g.otros,o.sum].forEach(mark);INP_PROC.forEach(function(pp){var x=o.proc[pp[0]];[x.roles,x.maq,x.lic].forEach(mark)});
+  fix(g.roles,'rol','rol');fix(g.mgmt,'mgmt','rol');fix(g.lic,'amt','lic');fix(g.ops,'amt','item');fix(g.inv,'amt','item');fix(g.otros,'amt','item');fix(o.sum,'amt','item');
+  INP_PROC.forEach(function(pp){var x=o.proc[pp[0]];fix(x.roles,'rol','rol');fix(x.maq,'maq','tipo')});
+  ['Secos','Refrigerados','Congelados'].forEach(function(t,i){var r=o.almac.pos[i];if(r&&!r.src&&r.temp===t)r.src='pos'+i});
+  if(g.mgmt)g.mgmt.forEach(function(r){if(r.incluye==null)r.incluye=''});
+}
 function inpSave(){lsSet(INP_K+CUR_ID,JSON.stringify(INP))}
 function inpGet(path){var a=path.split('.'),o=INP;for(var i=0;i<a.length;i++){if(o==null)return null;o=o[a[i]]}return o}
 function inpSet(path,v){var a=path.split('.'),o=INP;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
