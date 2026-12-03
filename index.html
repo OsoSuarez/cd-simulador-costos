@@ -1185,8 +1185,8 @@ function inpFromModel(){
 }
 function inpLoad(){var raw=lsGet(INP_K+CUR_ID);if(raw){try{var o=JSON.parse(raw);if(o&&o.general&&o.proc){INP=o;var all=o.general.roles.slice();INP_PROC.forEach(function(pp){all=all.concat(o.proc[pp[0]].roles)});if(CTRY().cal)inpMigrate(o);all.forEach(function(r){if(r.tarea==null)r.tarea=TAREA[r.src]||''});return}}catch(e){}}INP=CTRY().cal?inpFromModel():inpBlank()}
 function inpMigrate(o){
-  var byName={},taken={};DEF.forEach(function(l){byName[l.t+'|'+l.n]=l.id});
-  function fix(rows,t,key){(rows||[]).forEach(function(r){if(r.src)return;var id=byName[t+'|'+r[key]];if(id&&!taken[id]){r.src=id;taken[id]=1}})}
+  var byName={},taken={};function nk(t,n){return t+'|'+String(n||'').trim().toLowerCase().replace(/\s+/g,' ')}DEF.forEach(function(l){(byName[nk(l.t,l.n)]=byName[nk(l.t,l.n)]||[]).push(l.id)});
+  function fix(rows,t,key){(rows||[]).forEach(function(r){if(r.src)return;var ids=(byName[nk(t,r[key])]||[]).filter(function(x){return !taken[x]});if(ids.length){r.src=ids[0];taken[ids[0]]=1}})}
   function mark(rows){(rows||[]).forEach(function(r){if(r.src)taken[r.src]=1})}
   var g=o.general;[g.roles,g.mgmt,g.lic,g.ops,g.inv,g.otros,o.sum].forEach(mark);INP_PROC.forEach(function(pp){var x=o.proc[pp[0]];[x.roles,x.maq,x.lic].forEach(mark)});
   fix(g.roles,'rol','rol');fix(g.mgmt,'mgmt','rol');fix(g.lic,'amt','lic');fix(g.ops,'amt','item');fix(g.inv,'amt','item');fix(g.otros,'amt','item');fix(o.sum,'amt','item');
@@ -1222,6 +1222,7 @@ function renderInputs(){
   var c=CTRY(),g='general',h='';
   h+='<h2 style="margin-top:14px">Inputs de la operación · '+c.n+'</h2>';
   h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas con los datos de '+c.n+'.')+'</p>';
+  h+='<div class="fgrid" style="max-width:520px;margin:10px 0 12px"><div class="field"><label for="inp_mes">Mes</label><select id="inp_mes">'+OB_SIM.map(function(m){return '<option value="'+m+'"'+(m===P.month?' selected':'')+'>'+lbl(m)+'</option>'}).join('')+'</select><span class="hint">Cambia la demanda contra la que se mide la capacidad y los indicadores.</span></div></div>';
   h+='<div class="kpis" id="inpKpis" style="margin:10px 0 16px"></div>';
   // General
   h+='<h3>General</h3><div class="fgrid">'+
@@ -1289,7 +1290,7 @@ function updateInputs(){
     ['Personal (incl. management y HHEE)',M(T.pers+T.mgmt+T.hhee)+' M',T.total?pc((T.pers+T.mgmt+T.hhee)/T.total,0)+' del total':'—'],
     ['Costo por unidad',V.units?'$ '+nf2.format(T.total/V.units):'—',f0(V.units)+' unidades en '+lbl(P.month)],
     ['Costo por línea',V.lines?'$ '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
-    [cal?'Simulación sin distribución':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Diferencia '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M':'cargadas en Inputs']];
+    [cal?'Simulación sin distribución (dotación requerida)':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Inputs '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M vs simulación':'cargadas en Inputs']];
   $('inpKpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
   var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>Capacidad personas / día (rol más justo)</th><th>Capacidad equipos / día (equipo más justo)</th><th>Demanda / día</th><th>Cuello de botella</th></tr></thead><tbody>';
   INP_PROC.forEach(function(pp){var b=T.byProc[pp[0]],pr=INP.proc[pp[0]],cp=capOf(pr.roles),cm=capOf(pr.maq),drv=cp.drv||cm.drv,dem=drv?demandPerDay(drv):0;
@@ -1352,7 +1353,7 @@ function bindInputs(){
   var root=$('inpRoot');
   function onEdit(e,full){var t=e.target,p=t.getAttribute&&t.getAttribute('data-inp');if(!p)return;var v=t.type==='number'?(t.value===''?0:parseFloat(t.value)):t.value;if(t.type==='number'&&isNaN(v))return;inpSet(p,v);inpSave();applyInputs();render();if(full)renderInputs()}
   root.addEventListener('input',function(e){if(e.target.tagName==='INPUT')onEdit(e,false)});
-  root.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onEdit(e,false)});
+  root.addEventListener('change',function(e){if(e.target.id==='inp_mes'){P.month=e.target.value;$('p_month').value=P.month;render();renderInputs();return}if(e.target.tagName==='SELECT')onEdit(e,false)});
   root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-inpadd')){var p=b.getAttribute('data-inpadd'),arr=inpGet(p),last=p.split('.').pop(),row;
       if(last==='roles')row={rol:'',tarea:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='maq')row={tipo:'',cant:1,costo:0,prod:0,drv:'lines'};else if(last==='lic')row={lic:'',cant:1,costo:0};else if(last==='mgmt')row={rol:'',incluye:'',cant:1,costo:0};else if(last==='pos')row={temp:'',tipo:'posiciones',cant:0,costo:0};else if(p==='sum')row={item:'',cant:0,precio:0};else row={item:'',monto:0};
