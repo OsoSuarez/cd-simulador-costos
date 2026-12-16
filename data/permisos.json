@@ -1,0 +1,13 @@
+{
+ "nota": "abierto=true: cualquier cuenta @rappi.com edita todos los países. Pasarlo a false para que solo editen los admins y los editores de cada país.",
+ "abierto": true,
+ "admins": ["jorge.suarez@rappi.com"],
+ "editores": {
+  "AR": [],
+  "BR": [],
+  "CL": [],
+  "CO": ["viviana.torres@rappi.com"],
+  "PE": ["alicia.paredes@rappi.com"],
+  "MX": []
+ }
+}
