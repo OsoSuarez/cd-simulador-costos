@@ -2,16 +2,16 @@
  * Simulador de Costos CD — guardado compartido.
  * - Sirve la página (index.html de la rama main del repo) solo a cuentas @rappi.com.
  * - Sabe quién entra (mail) y guarda cada carga en GitHub: rama "datos", data/<PAIS>.json.
- * - Permisos en data/permisos.json (rama datos). Con "abierto": true, cualquiera de Rappi edita todo.
+ * - Permisos en data/permisos.json (rama datos). Ven todos los de Rappi; editan los admins (y, si se usa, los editores por país).
  * El token de GitHub vive en Propiedades del script (GH_TOKEN), nunca en la página.
  */
 var REPO = 'ososuarez/cd-simulador-costos';
 var BRANCH = 'datos';
 var PAISES = ['AR', 'BR', 'CL', 'CO', 'PE', 'MX'];
 var PERMISOS_DEF = {
-  abierto: true,
-  admins: ['jorge.suarez@rappi.com'],
-  editores: { CO: ['viviana.torres@rappi.com'], PE: ['alicia.paredes@rappi.com'] }
+  abierto: false,
+  admins: ['jorge.suarez@rappi.com', 'viviana.torres@rappi.com', 'alicia.paredes@rappi.com'],
+  editores: {}
 };
 
 function gh_(method, path, body, raw) {
@@ -66,7 +66,7 @@ function doGet(e) {
   PAISES.forEach(function (cc) { edita[cc] = puedeEditar_(email, cc, p); });
   var html = gh_('get', '/contents/index.html?ref=main', null, true).text;
   var ctx = { user: email, edita: edita, remote: datos, server: new Date().getTime() };
-  var inj = '<script>window.__CDSIM=' + JSON.stringify(ctx).replace(/</g, '\\u003c') + ';</script>';
+  var inj = '<script>window.__CDSIM=' + JSON.stringify(ctx).replace(/</g, '\\x3c') + ';</script>';
   html = html.replace('<head>', '<head>' + inj);
   return HtmlService.createHtmlOutput(html)
     .setTitle('Simulador de costos CD')
