@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>(function(){var U="__EXEC_URL__";if(/github\.io$/.test(location.hostname)&&U.indexOf("http")===0&&!/[?&]local=1/.test(location.search))location.replace(U)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Simulador de Costos CD</title>
@@ -136,6 +137,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
 .ctrybar button{font-family:var(--f-mono);font-weight:600;font-size:13px;letter-spacing:.04em;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);min-width:46px}
 .ctrybar button:hover{color:var(--ink);border-color:var(--muted)}
 .ctrybar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.syncbox{display:flex;align-items:center;gap:8px;margin-left:auto}.syncst{font-family:var(--f-mono);font-size:12px;color:var(--muted)}.syncst.ok{color:#3fb97a}.syncst.err{color:#ff6b5b}.syncst.pend{color:#f0b429}#syncBtn[disabled]{opacity:.5;cursor:default}
 .ctrytxt{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
 .pillbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px}
 .themes{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.themes button{border:0;border-radius:0;background:var(--surface);padding:6px 12px;font-size:13px;color:var(--muted)}.themes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -205,7 +207,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
     <div>
       <h1>Simulador de costos del CD</h1>
       <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas con borde se pueden editar.</p>
-      <div class="ctryrow"><div class="ctrybar" id="ctryBar" role="group" aria-label="País"></div><span class="ctrytxt" id="ctryTop"></span></div>
+      <div class="ctryrow"><div class="ctrybar" id="ctryBar" role="group" aria-label="País"></div><span class="ctrytxt" id="ctryTop"></span><div class="syncbox"><span class="syncst" id="syncSt"></span><button type="button" class="pill pillbtn" id="syncBtn" title="Guarda ya en GitHub lo cargado del país">Guardar</button></div></div>
     </div>
     <div class="topr"><button class="pill pillbtn" id="basepill" type="button" hidden></button>
     <div class="themes" role="group" aria-label="Tema"><button type="button" data-theme-set="light">Claro</button><button type="button" data-theme-set="dark">Oscuro</button><button type="button" data-theme-set="">Sistema</button></div></div>
@@ -733,7 +735,24 @@ var CT={},CS={},CUR_ID='AR',CURC='ARS',CS_ON=false,LSK='cdsim.v1.';
 function CTRY(){var c=COUNTRIES.filter(function(x){return x.id===CUR_ID})[0];return {id:c.id,n:c.n,cur:c.cur,cal:CT[CUR_ID].cal}}
 function zerosTR(){return TRIPS.map(function(){return [0,0]})}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsSet(k,v){try{var o=localStorage.getItem(k);localStorage.setItem(k,v);if(o!==v)syTouch(k)}catch(e){}}
+var SYC=window.__CDSIM||null,SY={pend:{},t:null,busy:false,ready:false,last:''},SY_P=['AR','BR','CL','CO','PE','MX'];
+function syOn(){return !!(SYC&&typeof google!=='undefined'&&google.script&&google.script.run)}
+function syTs(cc){return +(localStorage.getItem('cdsim.sync.ts.'+cc)||0)}
+function syCC(k){var r=null;if(k.indexOf('cdsim.inputs.v1.')===0)r=k.slice(16);else if(k==='cdsim.factura.v1')r=CUR_ID;else if(k.indexOf('cdsim.v1.')===0)r=k.slice(9);return SY_P.indexOf(r)>=0?r:null}
+function sySt(t,c){var e=document.getElementById('syncSt');if(e){e.textContent=t;e.className='syncst'+(c?' '+c:'')}}
+function syHora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function syTouch(k){if(!SY.ready||!syOn())return;var cc=syCC(k);if(!cc)return;if(SYC.edita&&SYC.edita[cc]===false){sySt('Sin permiso para editar '+cc+': no se guarda','err');return}localStorage.setItem('cdsim.sync.ts.'+cc,String(Date.now()));SY.pend[cc]=1;sySt('Cambios sin guardar…','pend');clearTimeout(SY.t);SY.t=setTimeout(syFlush,1500)}
+function syPayload(cc){var f=null;try{f=(JSON.parse(localStorage.getItem('cdsim.factura.v1')||'{}')||{})[cc]||null}catch(e){}return {ts:syTs(cc),model:localStorage.getItem('cdsim.v1.'+cc),inputs:localStorage.getItem('cdsim.inputs.v1.'+cc),factura:f}}
+function syFlush(){if(!syOn())return;clearTimeout(SY.t);if(SY.busy){SY.t=setTimeout(syFlush,800);return}var ccs=Object.keys(SY.pend);if(!ccs.length)return;var cc=ccs[0];delete SY.pend[cc];SY.busy=true;sySt('Guardando '+cc+'…','pend');
+  google.script.run.withSuccessHandler(function(r){SY.busy=false;if(r&&r.ok){if(r.skipped){sySt('Otra persona guardó '+cc+' después: recargá la página','err')}else{SY.last=cc+' '+syHora();sySt('Guardado en GitHub · '+SY.last,'ok')}}else{SY.pend[cc]=1;sySt('No se guardó: '+((r&&r.error)||'error'),'err');SY.t=setTimeout(syFlush,20000);return}if(Object.keys(SY.pend).length)syFlush()})
+  .withFailureHandler(function(e){SY.busy=false;SY.pend[cc]=1;sySt('Sin conexión, reintento en 20 s','err');SY.t=setTimeout(syFlush,20000)}).guardar(cc,syPayload(cc))}
+function syPull(){if(!SYC||!SYC.remote)return;Object.keys(SYC.remote).forEach(function(cc){var d=SYC.remote[cc];if(!d||SY_P.indexOf(cc)<0)return;if((d.ts||0)>syTs(cc)){try{if(d.model)localStorage.setItem('cdsim.v1.'+cc,d.model);else localStorage.removeItem('cdsim.v1.'+cc);if(d.inputs)localStorage.setItem('cdsim.inputs.v1.'+cc,d.inputs);else localStorage.removeItem('cdsim.inputs.v1.'+cc);var a={};try{a=JSON.parse(localStorage.getItem('cdsim.factura.v1')||'{}')||{}}catch(e){}if(d.factura)a[cc]=d.factura;else delete a[cc];localStorage.setItem('cdsim.factura.v1',JSON.stringify(a));localStorage.setItem('cdsim.sync.ts.'+cc,String(d.ts||0))}catch(e){}}});
+  SY_P.forEach(function(cc){var r=SYC.remote[cc],has=localStorage.getItem('cdsim.v1.'+cc)||localStorage.getItem('cdsim.inputs.v1.'+cc);if(!has)return;var lt=syTs(cc);if(!r){if(!lt)localStorage.setItem('cdsim.sync.ts.'+cc,String(Date.now()));SY.pend[cc]=1}else if(lt>(r.ts||0))SY.pend[cc]=1})}
+function syInit(){var b=document.getElementById('syncBtn');if(!syOn()){sySt('Guardado solo en este navegador');if(b)b.hidden=true;return}
+  b.addEventListener('click',function(){SY.pend[CUR_ID]=1;if(!syTs(CUR_ID))localStorage.setItem('cdsim.sync.ts.'+CUR_ID,String(Date.now()));syFlush()});
+  window.addEventListener('beforeunload',function(e){if(Object.keys(SY.pend).length||SY.busy){syFlush();e.preventDefault();e.returnValue=''}});
+  SY.ready=true;sySt((SYC.user?SYC.user.split('@')[0]+' · ':'')+'se guarda solo en GitHub');if(Object.keys(SY.pend).length)SY.t=setTimeout(syFlush,1200)}
 function persist(){if(!CS_ON)return;lsSet(LSK+CUR_ID,JSON.stringify({P:P,L:L,TR:TR}));lsSet(LSK+'country',CUR_ID)}
 function loadSaved(id){var raw=lsGet(LSK+id);if(!raw)return null;try{var o=JSON.parse(raw);if(o&&o.P&&o.L&&o.TR&&o.L.length>=CT[id].def.length&&o.TR.length===TRIPS.length&&o.P.sim)return o}catch(e){}return null}
 function initCtx(){
@@ -1490,8 +1509,8 @@ function copySummary(){
 
 (function(){function setT(t){if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-theme-set')===t)});lsSet('cdsim.theme',t)}
   var tt=lsGet('cdsim.theme');setT(tt==null?'dark':tt);Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'),function(b){b.addEventListener('click',function(){setT(b.getAttribute('data-theme-set'))})})})();
-buildTabs();initCtx();var startId=lsGet(LSK+'country');if(!CT[startId])startId='AR';activateCountry(startId,true);bind();render();showTab('pais');
-try{fetch('data/indices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+syPull();buildTabs();initCtx();var startId=lsGet(LSK+'country');if(!CT[startId])startId='AR';activateCountry(startId,true);bind();render();showTab('pais');syInit();
+try{fetch((/github\.io$/.test(location.hostname)?'':'https://ososuarez.github.io/cd-simulador-costos/')+'data/indices.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j||!j.indices)return;Object.keys(j.indices).forEach(function(k){var r=j.indices[k],o={};OBF.forEach(function(f){if(hasv(r[f]))o[f]=+r[f]});OB_IDX[k]=Object.assign({},OB_IDX[k]||{},o)});
   IDX_META.actualizado=j.actualizado||IDX_META.actualizado;IDX_META.fuente=j.fuente||'data/indices.json';render();
 }).catch(function(){})}catch(e){}
