@@ -3,8 +3,7 @@
  * - Sirve la página (index.html de la rama main del repo público) solo a cuentas @rappi.com.
  * - Sabe quién entra (mail) y guarda cada carga al instante en Google Drive:
  *   carpeta "Simulador Costos CD - datos" (dentro de TURBO SUPPLY CHAIN ARGENTINA), un <PAIS>.json por país.
- * - Una tarea automática copia esos archivos al repo (rama "datos", data/<PAIS>.json) cada hora.
- * - Si algún día se carga GH_TOKEN en Propiedades del script, además escribe directo en GitHub.
+ * - Nota: el Google de Rappi no deja conectar a api.github.com desde Apps Script ("Dirección no disponible"), por eso no escribe directo en GitHub.
  * - Permisos: data/permisos.json de la rama datos (ven todos los de Rappi; editan los admins).
  */
 var REPO = 'ososuarez/cd-simulador-costos';
@@ -96,7 +95,6 @@ function guardar(cc, data) {
     var txt = JSON.stringify(data, null, 1);
     var f = archivo_(cc);
     if (f) f.setContent(txt); else carpeta_().createFile(cc + '.json', txt, 'application/json');
-    try { github_(cc, txt, data); } catch (e) {}
     return { ok: true, ts: data.ts, fecha: data.fecha };
   } finally {
     lock.releaseLock();
