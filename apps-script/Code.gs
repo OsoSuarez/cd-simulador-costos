@@ -13,7 +13,7 @@ var FOLDER_NAME = 'Simulador Costos CD - datos';
 var PAISES = ['AR', 'BR', 'CL', 'CO', 'PE', 'MX'];
 var PERMISOS_DEF = {
   abierto: false,
-  admins: ['jorge.suarez@rappi.com', 'viviana.torres@rappi.com', 'alicia.paredes@rappi.com'],
+  admins: ['jorge.suarez@rappi.com', 'viviana.torres@rappi.com', 'alicia.paredes@rappi.com', 'ext-j.espindola@rappi.com'],
   editores: {}
 };
 
@@ -50,10 +50,11 @@ function usuario_() {
 }
 
 function permisos_() {
-  var c = CacheService.getScriptCache(), s = c.get('permisos');
-  if (!s) { s = raw_('datos/data/permisos.json'); if (s) c.put('permisos', s, 300); }
-  try { if (s) return JSON.parse(s); } catch (e) {}
-  return PERMISOS_DEF;
+  var p = null;
+  try { var s = raw_('datos/data/permisos.json?t=' + new Date().getTime()); if (s) p = JSON.parse(s); } catch (e) {}
+  p = p || {};
+  var admins = (p.admins || []).concat(PERMISOS_DEF.admins).map(function (x) { return String(x).toLowerCase(); });
+  return { abierto: !!p.abierto, admins: admins, editores: p.editores || {} };
 }
 
 function puedeEditar_(email, cc, p) {
