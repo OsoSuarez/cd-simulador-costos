@@ -938,8 +938,8 @@ function render(){
     var it=R.items.filter(function(x){return x.l.id===id})[0],bi=B.items.filter(function(x){return x.l.id===id})[0];
     if(!it){td.textContent='—';return}td.innerHTML='<b>'+M(it.c)+'</b>';var bt=document.querySelector('[data-b="'+id+'"]');if(bt)bt.textContent=bi?M(bi.c):'—';});
   Array.prototype.forEach.call(document.querySelectorAll('[data-b]'),function(td){var id=td.getAttribute('data-b');
-    var bi=B.items.filter(function(x){return x.l.id===id})[0];td.textContent=M(bi.c);});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-h]'),function(td){var id=td.getAttribute('data-h');td.textContent=nf1.format(R.heads[id]);});
+    var bi=B.items.filter(function(x){return x.l.id===id})[0];td.textContent=bi?M(bi.c):'—';});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-h]'),function(td){var id=td.getAttribute('data-h');td.textContent=R.heads[id]!=null?nf1.format(R.heads[id]):'—';});
   var pe=R.byGrp['Personal']+R.byGrp['HHEE'],pb=B.byGrp['Personal']+B.byGrp['HHEE'];
   $('persBase').textContent=M(pb);$('persEsc').innerHTML='<b>'+M(pe)+'</b>';
   var hcs=0;R.items.forEach(function(x){if(x.l.t==='rol')hcs+=x.h});$('hcTotCell').textContent=nf1.format(hcs+1);
