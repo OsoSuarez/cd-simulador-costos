@@ -1,6 +1,18 @@
 {
  "nota": "abierto=true: cualquier cuenta @rappi.com edita todos los países. Con false, solo editan los admins (todos los países) y los editores de cada país. Ver, pueden ver todos los de Rappi.",
  "abierto": false,
- "admins": ["jorge.suarez@rappi.com", "viviana.torres@rappi.com", "alicia.paredes@rappi.com"],
- "editores": {"AR": [], "BR": [], "CL": [], "CO": [], "PE": [], "MX": []}
+ "admins": [
+  "jorge.suarez@rappi.com",
+  "viviana.torres@rappi.com",
+  "alicia.paredes@rappi.com",
+  "ext-j.espindola@rappi.com"
+ ],
+ "editores": {
+  "AR": [],
+  "BR": [],
+  "CL": [],
+  "CO": [],
+  "PE": [],
+  "MX": []
+ }
 }
