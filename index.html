@@ -141,6 +141,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
 .ctrybar button:hover{color:var(--ink);border-color:var(--muted)}
 .ctrybar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .syncbox{display:flex;align-items:center;gap:8px;margin-left:auto}.syncst{font-family:var(--f-mono);font-size:12px;color:var(--muted)}.syncst.ok{color:#3fb97a}.syncst.err{color:#ff6b5b}.syncst.pend{color:#f0b429}#syncBtn[disabled]{opacity:.5;cursor:default}
+.inpSumT table{font-size:12px}.inpSumT th{font-size:10px;padding:6px 7px;letter-spacing:.02em}.inpSumT td{padding:6px 7px}
 .curbadge{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:.03em;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink);white-space:nowrap}
 .ctrytxt{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
 .pillbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px}
@@ -1264,7 +1265,7 @@ function renderInputs(){
   h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas con los datos de '+c.n+'.')+'</p>';
   h+='<div class="fgrid" style="max-width:520px;margin:10px 0 12px"><div class="field"><label for="inp_mes">Mes</label><select id="inp_mes">'+OB_SIM.map(function(m){return '<option value="'+m+'"'+(m===P.month?' selected':'')+'>'+lbl(m)+'</option>'}).join('')+'</select><span class="hint">Cambia la demanda contra la que se mide la capacidad y los indicadores.</span></div></div>';
   h+='<div class="kpis" id="inpKpis" style="margin:10px 0 16px"></div>';
-  h+='<h3 style="margin-top:18px">Resumen por proceso · costo mensual en '+CURC+'</h3><div class="scroll"><table id="inpSum"></table></div>';
+  h+='<h3 style="margin-top:18px">Resumen por proceso · costo mensual en '+CURC+'</h3><div class="scroll inpSumT"><table id="inpSum"></table></div>';
   h+='<p class="note">No incluye distribución (transporte a tiendas), que se modela aparte. '+(c.cal?'Para Argentina, el total se compara con el modelo calibrado del simulador sin distribución.':'')+' Lo que cargues se guarda en este navegador, por país.</p>';
   // General
   h+='<h3>General</h3><div class="fgrid">'+
@@ -1334,13 +1335,13 @@ function updateInputs(){
     ['Costo por línea',V.lines?CSYM()+' '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
     [cal?'Simulación sin distribución (dotación requerida)':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Inputs '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M vs simulación':'cargadas en Inputs']];
   $('inpKpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
-  var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>Capacidad personas / día (rol más justo)</th><th>Capacidad equipos / día (equipo más justo)</th><th>Demanda / día</th><th>Cuello de botella</th></tr></thead><tbody>';
-  var full=T.total<1e7,q=full?f0:M;
+  var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>% total</th><th>Cap. personas/día</th><th>Cap. equipos/día</th><th>Demanda/día</th><th>Cuello</th></tr></thead><tbody>';
+  var full=T.total<1e7,q=full?f0:M,pt=function(v){return T.total?pc(v/T.total,1):'—'};
   INP_PROC.forEach(function(pp){var b=T.byProc[pp[0]],pr=INP.proc[pp[0]],cp=capOf(pr.roles),cm=capOf(pr.maq),drv=cp.drv||cm.drv,dem=drv?demandPerDay(drv):0;
     var bott='—';if(drv&&dem){var up=cp.cap?dem/cp.cap:null,um=cm.cap?dem/cm.cap:null;var w=(up||0)>=(um||0)?['Personas',up]:['Equipos',um];if(w[1]!=null)bott=w[0]+' '+pc(w[1],0)}
-    h+='<tr><td style="text-align:left">'+pp[1]+'</td><td>'+q(b.pers)+'</td><td>'+q(b.maq)+'</td><td>'+q(b.lic)+'</td><td>'+q(b.alm)+'</td><td><b>'+q(b.tot)+'</b></td><td>'+(cp.cap?f0(cp.cap)+' '+DRVL[cp.drv]:'—')+'</td><td>'+(cm.cap?f0(cm.cap)+' '+DRVL[cm.drv]:'—')+'</td><td>'+(drv?f0(dem)+' '+DRVL[drv]:'—')+'</td><td>'+bott+'</td></tr>'});
-  [['Management',T.mgmt],['Roles generales',T.pers-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].pers},0)],['Horas extra y adicionales',T.hhee],['Sistemas y licencias generales',T.lic-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].lic},0)],['Gastos operativos',T.ops],['Inversiones',T.inv],['Otros costos',T.otros],['Suministros',T.sum],['Operador logístico externo',T.ext],['Servicios públicos',T.serv],['Fee del operador',T.fee]].forEach(function(x){if(!x[1])return;h+='<tr><td style="text-align:left">'+x[0]+'</td><td colspan="4"></td><td><b>'+q(x[1])+'</b></td><td colspan="4"></td></tr>'});
-  h+='<tr class="tot"><td style="text-align:left">Total ('+(full?'':'M ')+CURC+')</td><td>'+q(T.pers)+'</td><td>'+q(T.maq)+'</td><td>'+q(T.lic)+'</td><td>'+q(T.alm)+'</td><td>'+q(T.total)+'</td><td colspan="4"></td></tr></tbody>';
+    h+='<tr><td style="text-align:left">'+pp[1]+'</td><td>'+q(b.pers)+'</td><td>'+q(b.maq)+'</td><td>'+q(b.lic)+'</td><td>'+q(b.alm)+'</td><td><b>'+q(b.tot)+'</b></td><td>'+pt(b.tot)+'</td><td>'+(cp.cap?f0(cp.cap)+' '+DRVL[cp.drv]:'—')+'</td><td>'+(cm.cap?f0(cm.cap)+' '+DRVL[cm.drv]:'—')+'</td><td>'+(drv?f0(dem)+' '+DRVL[drv]:'—')+'</td><td>'+bott+'</td></tr>'});
+  [['Management',T.mgmt],['Roles generales',T.pers-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].pers},0)],['Horas extra y adicionales',T.hhee],['Sistemas y licencias generales',T.lic-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].lic},0)],['Gastos operativos',T.ops],['Inversiones',T.inv],['Otros costos',T.otros],['Suministros',T.sum],['Operador logístico externo',T.ext],['Servicios públicos',T.serv],['Fee del operador',T.fee]].forEach(function(x){if(!x[1])return;h+='<tr><td style="text-align:left">'+x[0]+'</td><td colspan="4"></td><td><b>'+q(x[1])+'</b></td><td>'+pt(x[1])+'</td><td colspan="4"></td></tr>'});
+  h+='<tr class="tot"><td style="text-align:left">Total ('+(full?'':'M ')+CURC+')</td><td>'+q(T.pers)+'</td><td>'+q(T.maq)+'</td><td>'+q(T.lic)+'</td><td>'+q(T.alm)+'</td><td>'+q(T.total)+'</td><td>'+pt(T.total)+'</td><td colspan="4"></td></tr></tbody>';
   $('inpSum').innerHTML=h;
 }
 
