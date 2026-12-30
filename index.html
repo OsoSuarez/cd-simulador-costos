@@ -455,6 +455,13 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
           <p class="sub">Mismo escenario, cambiando solo las unidades pickeadas. Muestra cuánto del costo es fijo: si el costo por unidad baja al subir el volumen, hay palanca operativa.</p>
           <div class="scroll"><table id="tSens"></table></div>
         </div>
+        <div class="tabpane" data-tab="comp" hidden>
+          <h2 style="margin-top:14px">Comparar países en USD</h2>
+          <p class="sub" id="compSub"></p>
+          <div id="compChart"></div>
+          <div class="scroll"><table id="compTbl"></table></div>
+          <p class="note" id="compNote"></p>
+        </div>
       </section>
 
     </main>
@@ -823,18 +830,40 @@ function renderCountries(){
   $('ctryInfo').innerHTML=info;
 }
 /* ---------- Render: estructura ---------- */
-var TABS=[['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['otros','Transporte'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['asig','Asignación'],['sens','Sensibilidad']];
+var TABS=[['inputs','Inputs'],['volumen','Volumen'],['simulacion','Simulación'],['otros','Transporte'],['openbook','Aumentos Open Book'],['factura','Factura ID'],['evolucion','Evolución del CD'],['concepto','Por concepto'],['asig','Asignación'],['sens','Sensibilidad'],['comp','Comparar países']];
 function buildTabs(){
   var h='';TABS.forEach(function(t,i){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="false">'+t[1]+'</button>'});
   $('tabs').innerHTML=h;
   $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showTab(b.getAttribute('data-tab'))});
 }
+function extCost(id){var o=null;if(id===CUR_ID)o=INP;else{var raw=lsGet(INP_K+id);if(raw){try{o=JSON.parse(raw)}catch(e){}}}var t=0;((o&&o.ext)||[]).forEach(function(r){t+=(+r.cant||0)*(+r.costo||0)});return t}
+var COMP_PROC=null;
+function renderComp(){COMP_PROC=PROC.concat([{id:'ext',n:'Operador logístico externo',c:'#e2e8f0'}]);
+  var rows=[],h,i;
+  COUNTRIES.forEach(function(c){var x=calcCountry(c.id),r=x.r,fx=+x.p.fx||0,ex=extCost(c.id),ok=(r.total+ex)>0&&(c.id==='AR'||fx>1);
+    var o={c:c,ok:ok,fx:fx,has:(r.total+ex)>0,m:x.p.month};
+    if(ok){var tt=r.total+ex;o.usd=tt/fx;o.u=r.vol.units?o.usd/r.vol.units:0;o.l=r.vol.lines?o.usd/r.vol.lines:0;o.w=(r.whse+ex)/tt;o.d=r.dist/tt;o.bp={};PROC.forEach(function(p){o.bp[p.id]=(r.byProc[p.id]||0)/fx});o.bp.ext=ex/fx}
+    rows.push(o)});
+  var okr=rows.filter(function(o){return o.ok});
+  $('compSub').textContent='Costo mensual de cada país convertido a USD con su tipo de cambio, incluye distribución. Sirve para ver cuánto cuesta operar en cada país frente a los otros.';
+  var W=900,rh=46,pl=70,pr=90,H=okr.length*rh+30,mx=0;okr.forEach(function(o){mx=Math.max(mx,o.usd)});mx=mx||1;
+  var g='',leg='';
+  okr.forEach(function(o,i){var y=14+i*rh,acc=0;g+='<text x="'+(pl-10)+'" y="'+(y+19)+'" text-anchor="end" font-size="13" font-weight="700" style="fill:var(--ink)">'+o.c.id+'</text>';
+    COMP_PROC.forEach(function(p){var v=o.bp[p.id];if(v<=0)return;var w=(W-pl-pr)*v/mx;g+='<rect x="'+(pl+(W-pl-pr)*acc/mx)+'" y="'+y+'" width="'+w+'" height="28" style="fill:'+p.c+'"><title>'+o.c.n+' · '+p.n+': US$ '+f0(v)+'</title></rect>';acc+=v});
+    g+='<text x="'+(pl+(W-pl-pr)*acc/mx+8)+'" y="'+(y+19)+'" font-size="12" style="fill:var(--ink)">US$ '+f0(o.usd)+'</text>'});
+  COMP_PROC.forEach(function(p){leg+='<span style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-size:12px;color:var(--muted)"><i style="width:10px;height:10px;border-radius:2px;background:'+p.c+'"></i>'+p.n+'</span>'});
+  $('compChart').innerHTML=okr.length?'<div class="cc"><h3>Costo mensual por proceso (US$)</h3><div style="margin:6px 0 10px">'+leg+'</div><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Costo mensual por país en USD">'+g+'</svg></div>':'<p class="note">Todavía no hay países con costos y tipo de cambio cargados.</p>';
+  h='<thead><tr><th style="text-align:left">País</th><th>Moneda</th><th>TC</th><th>US$ mes</th><th>US$/unidad</th><th>US$/línea</th><th>Whse %</th><th>Dist %</th></tr></thead><tbody>';
+  rows.forEach(function(o){h+='<tr><td style="text-align:left">'+o.c.n+'</td><td>'+o.c.cur+'</td>'+(o.ok?'<td>'+(o.fx<100?nf2.format(o.fx):f0(o.fx))+'</td><td><b>'+f0(o.usd)+'</b></td><td>'+nf2.format(o.u)+'</td><td>'+nf2.format(o.l)+'</td><td>'+pc(o.w,0)+'</td><td>'+pc(o.d,0)+'</td>':'<td colspan="6" style="text-align:left" class="muted">'+(o.has?'Falta cargar el tipo de cambio (panel Simulación)':'Sin costos cargados')+'</td>')+'</tr>'});
+  $('compTbl').innerHTML=h+'</tbody>';
+  $('compNote').textContent='Cada país se calcula con lo que tiene cargado en Inputs y en su panel de Simulación (mes simulado de cada país). Los países sin costos o sin tipo de cambio no aparecen en el gráfico.';
+}
 function showTab(id){
   Array.prototype.forEach.call($('tabs').children,function(x){x.setAttribute('aria-selected',x.getAttribute('data-tab')===id)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabpane'),function(p){p.hidden=p.getAttribute('data-tab')!==id});
-  $('paneCard').hidden=(id==='pais');if(id==='inputs')renderInputs();
+  $('paneCard').hidden=(id==='pais');if(id==='inputs')renderInputs();if(id==='comp')renderComp();
   $('tabs').hidden=(id==='pais');
-  $('layoutRoot').className='layout'+(id==='pais'||id==='inputs'?' nopanel':'');
+  $('layoutRoot').className='layout'+(id==='pais'||id==='inputs'||id==='comp'?' nopanel':'');
   try{window.scrollTo(0,0)}catch(e){}
 }
 function lineById(id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]}
