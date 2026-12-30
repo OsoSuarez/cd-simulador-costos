@@ -141,6 +141,7 @@ td select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--
 .ctrybar button:hover{color:var(--ink);border-color:var(--muted)}
 .ctrybar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .syncbox{display:flex;align-items:center;gap:8px;margin-left:auto}.syncst{font-family:var(--f-mono);font-size:12px;color:var(--muted)}.syncst.ok{color:#3fb97a}.syncst.err{color:#ff6b5b}.syncst.pend{color:#f0b429}#syncBtn[disabled]{opacity:.5;cursor:default}
+.curbadge{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:.03em;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink);white-space:nowrap}
 .ctrytxt{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
 .pillbtn{border:0;cursor:pointer;font:inherit;font-size:12.5px}
 .themes{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.themes button{border:0;border-radius:0;background:var(--surface);padding:6px 12px;font-size:13px;color:var(--muted)}.themes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -210,7 +211,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
     <div>
       <h1>Simulador de costos del CD</h1>
       <p>Apertura por proceso, calibrada con noviembre 2026: Resumen de gastos (col. N, BX y BY) y Control financiero BAU. Las celdas con borde se pueden editar.</p>
-      <div class="ctryrow"><div class="ctrybar" id="ctryBar" role="group" aria-label="País"></div><span class="ctrytxt" id="ctryTop"></span><div class="syncbox"><span class="syncst" id="syncSt"></span><button type="button" class="pill pillbtn" id="syncBtn" title="Guarda ya en GitHub lo cargado del país">Guardar</button><button type="button" class="pill pillbtn" id="syncExp" title="Descarga un archivo con todo lo cargado en este navegador">Exportar</button><label class="pill pillbtn" id="syncImpL" title="Carga un archivo exportado y lo guarda">Importar<input type="file" id="syncImp" accept=".json,application/json" hidden></label><a class="pill pillbtn" id="syncGo" hidden target="_top">Abrir versión que guarda</a></div></div>
+      <div class="ctryrow"><div class="ctrybar" id="ctryBar" role="group" aria-label="País"></div><span class="curbadge" id="curBadge"></span><span class="ctrytxt" id="ctryTop"></span><div class="syncbox"><span class="syncst" id="syncSt"></span><button type="button" class="pill pillbtn" id="syncBtn" title="Guarda ya en GitHub lo cargado del país">Guardar</button><button type="button" class="pill pillbtn" id="syncExp" title="Descarga un archivo con todo lo cargado en este navegador">Exportar</button><label class="pill pillbtn" id="syncImpL" title="Carga un archivo exportado y lo guarda">Importar<input type="file" id="syncImp" accept=".json,application/json" hidden></label><a class="pill pillbtn" id="syncGo" hidden target="_top">Abrir versión que guarda</a></div></div>
     </div>
     <div class="topr"><button class="pill pillbtn" id="basepill" type="button" hidden></button>
     <div class="themes" role="group" aria-label="Tema"><button type="button" data-theme-set="light">Claro</button><button type="button" data-theme-set="dark">Oscuro</button><button type="button" data-theme-set="">Sistema</button></div></div>
@@ -470,6 +471,8 @@ var nf1=NF({minimumFractionDigits:1,maximumFractionDigits:1});
 var nf2=NF({minimumFractionDigits:2,maximumFractionDigits:2});
 function f0(v){return nf0.format(v)}
 function M(v){return nf1.format(v/1e6)}
+function CSYM(){return COUNTRIES.filter(function(x){return x.id===CUR_ID})[0].sy}
+function mt(v){return Math.abs(v)<1e7?f0(v):M(v)+' M'}
 function pc(v,d){d=d==null?1:d;if(!isFinite(v))v=0;return (v*100).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%'}
 function sg(v,d){d=d==null?1:d;if(!isFinite(v))v=0;var s=(v*100).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});return (v>0?'+':'')+s+'%'}
 function $(id){return document.getElementById(id)}
@@ -732,7 +735,7 @@ K=PERSONAL_SHEET/rawBase.byGrp['Personal'];
 var BASE=compute(P0,DEF,TRIPS.map(function(){return [0,0]}),K);
 
 /* ---------- Países ---------- */
-var COUNTRIES=[{id:'AR',n:'Argentina',cur:'ARS'},{id:'BR',n:'Brasil',cur:'BRL'},{id:'CL',n:'Chile',cur:'CLP'},{id:'CO',n:'Colombia',cur:'COP'},{id:'PE',n:'Perú',cur:'PEN'},{id:'MX',n:'México',cur:'MXN'}];
+var COUNTRIES=[{id:'AR',n:'Argentina',cur:'ARS',cn:'Peso argentino',sy:'$'},{id:'BR',n:'Brasil',cur:'BRL',cn:'Real brasileño',sy:'R$'},{id:'CL',n:'Chile',cur:'CLP',cn:'Peso chileno',sy:'$'},{id:'CO',n:'Colombia',cur:'COP',cn:'Peso colombiano',sy:'$'},{id:'PE',n:'Perú',cur:'PEN',cn:'Sol peruano',sy:'S/'},{id:'MX',n:'México',cur:'MXN',cn:'Peso mexicano',sy:'$'}];
 var PICKED=false;
 var CT={},CS={},CUR_ID='AR',CURC='ARS',CS_ON=false,LSK='cdsim.v1.';
 function CTRY(){var c=COUNTRIES.filter(function(x){return x.id===CUR_ID})[0];return {id:c.id,n:c.n,cur:c.cur,cal:CT[CUR_ID].cal}}
@@ -894,6 +897,7 @@ function render(){
   var tot=R.total, dT=delta(tot,B.total);
   var usd=tot/P.fx, V=R.vol, VB=B.vol, lines=V.lines;
   var pctRev=usd/(P.netRev*R.vol.units/B.vol.units), pctRev0=B.total/P0.fx/P0.netRev;
+  (function(){var cc=COUNTRIES.filter(function(x){return x.id===CUR_ID})[0],b=$('curBadge');if(b)b.textContent=PICKED?'Moneda: '+cc.cur+' · '+cc.cn+' ('+cc.sy+')':''})();
   $('ctryTop').textContent=PICKED?CTRY().n+' · '+(B.total>0?'base nov-26 '+M(B.total)+' M '+CURC+' · TC '+f0(P0.fx):'plantilla sin costos, en '+CURC):'Elegí un país';
   $('basepill').textContent=CTRY().n+' · '+(B.total>0?'base nov-26 '+M(B.total)+' M '+CURC+' · TC '+f0(P0.fx):'plantilla sin costos')+' · cambiar';
   // KPIs
@@ -1310,7 +1314,7 @@ function updateInputs(){
   if(!INP||!$('inpRoot').firstChild)return;
   Array.prototype.forEach.call(document.querySelectorAll('#inpRoot [data-ic]'),function(td){
     var a=td.getAttribute('data-ic').split('|'),k=a[0],p=a[1];
-    if(k==='ptot'){var T=inpTotals();td.textContent=M(p==='gen'?T.genTot:(p==='sum'?T.sum:T.byProc[p].tot))+' M '+CURC+' por mes';return}
+    if(k==='ptot'){var T=inpTotals();td.textContent=mt(p==='gen'?T.genTot:(p==='sum'?T.sum:T.byProc[p].tot))+' '+CURC+' por mes';return}
     var r=inpGet(p);if(!r)return;
     if(k==='tot'){td.textContent=f0(rowCost(p));return}
     var cap=(+r.cant||0)*(+r.prod||0),dem=r.drv?demandPerDay(r.drv):0;
@@ -1319,10 +1323,10 @@ function updateInputs(){
     else if(k==='util'){if(!r.drv||!cap){td.textContent='—';td.className='';return}var u=dem/cap;td.textContent=pc(u,0);td.className=u>1.0001?'up':(u>0.9?'warn':'')}
   });
   var T=inpTotals(),R=compute(P,L,TR,K),V=R.vol,cal=CTRY().cal,ref=cal?R.whse:null;
-  var k=[['Costo mensual de la operación',M(T.total)+' M',CURC+(P.fx?' · US$ '+f0(T.total/P.fx):'')],
-    ['Personal (incl. management y HHEE)',M(T.pers+T.mgmt+T.hhee)+' M',T.total?pc((T.pers+T.mgmt+T.hhee)/T.total,0)+' del total':'—'],
-    ['Costo por unidad',V.units?'$ '+nf2.format(T.total/V.units):'—',f0(V.units)+' unidades en '+lbl(P.month)],
-    ['Costo por línea',V.lines?'$ '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
+  var k=[['Costo mensual de la operación ('+CURC+')',mt(T.total),CURC+' por mes'+(P.fx?' · US$ '+f0(T.total/P.fx):'')],
+    ['Personal (incl. management y HHEE)',mt(T.pers+T.mgmt+T.hhee),T.total?pc((T.pers+T.mgmt+T.hhee)/T.total,0)+' del total':'—'],
+    ['Costo por unidad',V.units?CSYM()+' '+nf2.format(T.total/V.units):'—',f0(V.units)+' unidades en '+lbl(P.month)],
+    ['Costo por línea',V.lines?CSYM()+' '+f0(T.total/V.lines):'—',f0(V.lines)+' líneas'],
     [cal?'Simulación sin distribución (dotación requerida)':'Personas y equipos',cal?M(ref)+' M':nf1.format(countHeads())+' personas',cal?'Inputs '+(T.total-ref>0?'+':'')+M(T.total-ref)+' M vs simulación':'cargadas en Inputs']];
   $('inpKpis').innerHTML=k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
   var h='<thead><tr><th style="text-align:left">Proceso</th><th>Personal</th><th>Máquinas</th><th>Licencias</th><th>Posiciones</th><th>Total</th><th>Capacidad personas / día (rol más justo)</th><th>Capacidad equipos / día (equipo más justo)</th><th>Demanda / día</th><th>Cuello de botella</th></tr></thead><tbody>';
@@ -1330,7 +1334,7 @@ function updateInputs(){
     var bott='—';if(drv&&dem){var up=cp.cap?dem/cp.cap:null,um=cm.cap?dem/cm.cap:null;var w=(up||0)>=(um||0)?['Personas',up]:['Equipos',um];if(w[1]!=null)bott=w[0]+' '+pc(w[1],0)}
     h+='<tr><td style="text-align:left">'+pp[1]+'</td><td>'+M(b.pers)+'</td><td>'+M(b.maq)+'</td><td>'+M(b.lic)+'</td><td>'+M(b.alm)+'</td><td><b>'+M(b.tot)+'</b></td><td>'+(cp.cap?f0(cp.cap)+' '+DRVL[cp.drv]:'—')+'</td><td>'+(cm.cap?f0(cm.cap)+' '+DRVL[cm.drv]:'—')+'</td><td>'+(drv?f0(dem)+' '+DRVL[drv]:'—')+'</td><td>'+bott+'</td></tr>'});
   [['Management',T.mgmt],['Roles generales',T.pers-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].pers},0)],['Horas extra y adicionales',T.hhee],['Sistemas y licencias generales',T.lic-INP_PROC.reduce(function(s,pp){return s+T.byProc[pp[0]].lic},0)],['Gastos operativos',T.ops],['Inversiones',T.inv],['Otros costos',T.otros],['Suministros',T.sum],['Servicios públicos',T.serv],['Fee del operador',T.fee]].forEach(function(x){if(!x[1])return;h+='<tr><td style="text-align:left">'+x[0]+'</td><td colspan="4"></td><td><b>'+M(x[1])+'</b></td><td colspan="4"></td></tr>'});
-  h+='<tr class="tot"><td style="text-align:left">Total (M '+CURC+')</td><td>'+M(T.pers)+'</td><td>'+M(T.maq)+'</td><td>'+M(T.lic)+'</td><td>'+M(T.alm)+'</td><td>'+M(T.total)+'</td><td colspan="4"></td></tr></tbody>';
+  h+='<tr class="tot"><td style="text-align:left">Total ('+CURC+')</td><td>'+mt(T.pers)+'</td><td>'+mt(T.maq)+'</td><td>'+mt(T.lic)+'</td><td>'+mt(T.alm)+'</td><td>'+mt(T.total)+'</td><td colspan="4"></td></tr></tbody>';
   $('inpSum').innerHTML=h;
 }
 
