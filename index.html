@@ -1264,6 +1264,8 @@ function renderInputs(){
   h+='<p class="sub">Detalle de cómo opera el CD, proceso por proceso: dotación, equipos, posiciones, licencias y suministros. Cada fila da un costo mensual y, para personas y equipos, una capacidad por día que se compara con la demanda del volumen de '+lbl(P.month)+' (solapa Volumen). Montos en '+CURC+'.'+(c.cal?' Argentina viene precargada con la calibración de noviembre 2026.':' Completá las celdas con los datos de '+c.n+'.')+'</p>';
   h+='<div class="fgrid" style="max-width:520px;margin:10px 0 12px"><div class="field"><label for="inp_mes">Mes</label><select id="inp_mes">'+OB_SIM.map(function(m){return '<option value="'+m+'"'+(m===P.month?' selected':'')+'>'+lbl(m)+'</option>'}).join('')+'</select><span class="hint">Cambia la demanda contra la que se mide la capacidad y los indicadores.</span></div></div>';
   h+='<div class="kpis" id="inpKpis" style="margin:10px 0 16px"></div>';
+  h+='<h3 style="margin-top:18px">Resumen por proceso · costo mensual en '+CURC+'</h3><div class="scroll"><table id="inpSum"></table></div>';
+  h+='<p class="note">No incluye distribución (transporte a tiendas), que se modela aparte. '+(c.cal?'Para Argentina, el total se compara con el modelo calibrado del simulador sin distribución.':'')+' Lo que cargues se guarda en este navegador, por país.</p>';
   // General
   h+='<h3>General</h3><div class="fgrid">'+
     '<div class="field"><label>Días laborales del mes</label>'+inN(g+'.diasLab',1)+'</div>'+
@@ -1298,8 +1300,6 @@ function renderInputs(){
   h+='</details>';
   h+='<details class="inpProc" open><summary><b>Suministros</b> <span class="pill" data-ic="ptot|sum"></span></summary><div class="scroll">'+simpleTable('sum',INP.sum,[['item','Suministro','t'],['cant','Cantidad por mes','n',1],['precio','Precio unitario','n',1]])+'</div><div class="btns">'+addB('sum','Agregar suministro')+'</div></details>';
   h+='<details class="inpProc" open><summary><b>Costo por operador logístico externo</b> <span class="pill" data-ic="ptot|ext"></span></summary><p class="sub" style="margin:8px 0">Operadores logísticos que cobran costo variable (por ejemplo, un operador distinto para frío). Por cada tarifa indicá el operador, la temperatura que maneja, si se paga por unidad, bulto o pallet, la cantidad mensual y la tarifa en '+CURC+'. El costo del mes es cantidad × tarifa. Los operadores con sueldos y Open Book (como ID) se cargan en los procesos de arriba.</p><div class="scroll">'+simpleTable('ext',INP.ext,[['operador','Operador','t'],['temp','Temperatura','sel2',EXT_TEMP],['concepto','Concepto','t'],['medida','Se paga por','sel2',EXT_MED],['cant','Cantidad por mes','n',1],['costo','Tarifa por unidad de medida ('+CURC+')','n',1]])+'</div><div class="btns">'+addB('ext','Agregar tarifa')+'</div><p class="note" data-ic="extop|"></p></details>';
-  h+='<h3 style="margin-top:18px">Resumen por proceso · costo mensual en '+CURC+'</h3><div class="scroll"><table id="inpSum"></table></div>';
-  h+='<p class="note">No incluye distribución (transporte a tiendas), que se modela aparte. '+(c.cal?'Para Argentina, el total se compara con el modelo calibrado del simulador sin distribución.':'')+' Lo que cargues se guarda en este navegador, por país.</p>';
   h+='<div class="btns"><button type="button" id="inp_reset">'+(c.cal?'Volver a la precarga de noviembre':'Vaciar inputs')+'</button></div>';
   $('inpRoot').innerHTML=h;
   updateInputs();
